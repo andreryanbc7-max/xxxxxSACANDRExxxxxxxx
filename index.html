@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SAC Técnico - Sistema de Gestão de Atendimentos com Kanban">
+    <title>SAC Técnico — Kanban Profissional</title>
+    <style>
+        :root{--bg-base:#050c18;--bg-gradient:linear-gradient(135deg,#050c18 0%,#0a1628 50%,#0d1f3c 100%);--bg-surface:#0d1f3c;--bg-card:#0f2244;--bg-card-hover:#132a52;--bg-modal:#0a1628;--bg-input:#071020;--bg-column:rgba(13,31,60,.6);--accent:#1a6cf5;--accent-hover:#2278ff;--accent-glow:rgba(26,108,245,.25);--accent-light:#4d9bff;--status-novo:#1a6cf5;--status-em-atendimento:#f59e0b;--status-concluido:#10b981;--text-primary:#e8f0fe;--text-secondary:#8ba3cc;--text-muted:#4a6080;--text-label:#6b8ab0;--border:rgba(26,108,245,.18);--border-strong:rgba(26,108,245,.35);--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:22px;--shadow-card:0 2px 12px rgba(0,0,0,.45),0 0 0 1px var(--border);--shadow-modal:0 24px 64px rgba(0,0,0,.7),0 0 0 1px var(--border-strong)}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg-gradient);background-attachment:fixed;color:var(--text-primary);min-height:100vh;font-size:14px;line-height:1.5;overflow-x:hidden}*{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.app-header{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:64px;background:rgba(5,12,24,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.4);gap:20px;flex-wrap:wrap}.header-left,.header-right{display:flex;align-items:center;gap:12px}.header-right{gap:10px}.header-title{font-size:20px;font-weight:700;color:var(--text-primary)}.header-subtitle{font-size:12px;color:var(--text-muted);padding:4px 10px;background:var(--bg-surface);border-radius:20px;border:1px solid var(--border);white-space:nowrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:0;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);white-space:nowrap;text-decoration:none;user-select:none;outline:0;min-height:36px}.btn:hover:not(:disabled){transform:translateY(-1px)}.btn:active:not(:disabled){transform:translateY(0)}.btn:disabled{opacity:.5;cursor:not-allowed}.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 12px var(--accent-glow)}.btn-primary:hover{background:var(--accent-hover);box-shadow:0 4px 16px var(--accent-glow)}.btn-info{background:rgba(26,108,245,.15);color:var(--accent-light);border:1px solid var(--border-strong)}.btn-info:hover{background:rgba(26,108,245,.25)}.btn-ghost{background:0;color:var(--text-secondary);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg-surface);border-color:var(--border-strong)}.btn-warning{background:rgba(245,158,11,.15);color:var(--status-em-atendimento);border:1px solid rgba(245,158,11,.3)}.btn-warning:hover{background:rgba(245,158,11,.25)}.btn-success{background:rgba(16,185,129,.15);color:var(--status-concluido);border:1px solid rgba(16,185,129,.3)}.btn-success:hover{background:rgba(16,185,129,.25)}.btn-danger{background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.25)}.btn-danger:hover{background:rgba(239,68,68,.2)}.btn-sm{padding:6px 12px;font-size:12px;border-radius:var(--radius-sm);min-height:unset}.btn-icon-only{padding:6px 8px;min-width:36px;min-height:36px}.btn-text{display:none}.btn .btn-text{display:inline}.btn span{display:flex;align-items:center;justify-content:center}.board{display:flex;gap:20px;padding:24px 28px;min-height:calc(100vh - 64px);overflow-x:auto;align-items:flex-start;contain:layout}.column{flex:1;min-width:300px;max-width:420px;background:var(--bg-column);border:1px solid var(--border);border-radius:var(--radius-xl);backdrop-filter:blur(8px);display:flex;flex-direction:column;overflow:hidden;contain:content}.column-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:rgba(5,12,24,.4);flex-shrink:0}.column-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}.dot-novo{background:var(--status-novo);box-shadow:0 0 8px var(--status-novo)}.dot-em-atendimento{background:var(--status-em-atendimento);box-shadow:0 0 8px var(--status-em-atendimento)}.dot-concluido{background:var(--status-concluido);box-shadow:0 0 8px var(--status-concluido)}.column-title{font-size:13px;font-weight:700;color:var(--text-primary);flex:1;text-transform:uppercase;letter-spacing:.5px}.column-count{background:var(--bg-surface);color:var(--text-secondary);font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid var(--border);flex-shrink:0;min-width:28px;text-align:center}.column-body{padding:14px;display:flex;flex-direction:column;gap:12px;min-height:120px;flex:1;overflow-y:auto}.column-body::-webkit-scrollbar{width:6px}.column-body::-webkit-scrollbar-track{background:0}.column-body::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;cursor:pointer;transition:all .2s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow-card);position:relative;overflow:hidden;will-change:transform,border-color}.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;transition:width .2s}.card[data-status="novo"]::before{background:var(--status-novo)}.card[data-status="em-atendimento"]::before{background:var(--status-em-atendimento)}.card[data-status="concluido"]::before{background:var(--status-concluido)}.card:hover{background:var(--bg-card-hover);border-color:var(--border-strong);transform:translateY(-2px)}.card:hover::before{width:4px}.card:focus{outline:2px solid var(--accent);outline-offset:-1px}.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px}.card-nome{font-size:13px;font-weight:700;flex:1;word-break:break-word}.card-protocolo{font-size:11px;color:var(--accent-light);background:rgba(26,108,245,.12);padding:2px 7px;border-radius:20px;white-space:nowrap;flex-shrink:0}.card-cpf{font-size:12px;color:var(--text-secondary);margin-bottom:8px;word-break:break-word}.card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.card-timer{font-size:11px;font-weight:700;font-family:'Courier New',monospace;color:var(--accent-light);background:rgba(26,108,245,.1);padding:3px 8px;border-radius:var(--radius-sm);white-space:nowrap}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease-out}@keyframes fadeIn{from{opacity:0}to{opacity:1}}.modal{background:var(--bg-modal);border:1px solid var(--border-strong);border-radius:var(--radius-xl);box-shadow:var(--shadow-modal);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}.modal::-webkit-scrollbar{width:8px}.modal::-webkit-scrollbar-track{background:0}.modal::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}.modal-large{max-width:850px}.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg-modal);z-index:1;gap:16px}.modal-title{font-size:17px;font-weight:700;flex:1}.modal-close{background:0;border:0;color:var(--text-muted);font-size:24px;cursor:pointer;padding:4px 8px;transition:color .2s;border-radius:var(--radius-sm)}.modal-close:hover{color:var(--text-primary)}.modal-body{padding:20px 24px 24px}.form-section-title{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin:18px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);letter-spacing:.5px}.form-section-title:first-child{margin-top:0}.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.form-group{display:flex;flex-direction:column;gap:6px}.form-group.full-width{grid-column:1/-1}label{font-size:12px;font-weight:600;color:var(--text-label);text-transform:uppercase;letter-spacing:.3px}.required{color:#ef4444;font-size:.9em}input,select,textarea{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);padding:10px 12px;font-size:13px;outline:0;width:100%;transition:border-color .2s,box-shadow .2s;font-family:inherit}input::placeholder,textarea::placeholder{color:var(--text-muted)}select{appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor'%3e%3cpath d='M6 9l6 6 6-6'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 10px center;background-size:20px;padding-right:36px}select option{background:var(--bg-input);color:var(--text-primary)}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}input:invalid,textarea:invalid{border-color:#ef4444}input:disabled,select:disabled,textarea:disabled{background:rgba(13,31,60,.3);opacity:.6;cursor:not-allowed}.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap}.form-error{font-size:12px;color:#ef4444;margin-top:4px}.form-success{font-size:12px;color:var(--status-concluido);margin-top:4px}.detalhes-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}.detalhes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:24px}.detalhe-item{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;transition:border-color .2s}.detalhe-item:hover{border-color:var(--border-strong)}.detalhe-label{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;letter-spacing:.5px}.detalhe-valor{font-size:13px;color:var(--text-primary);word-break:break-word}.detalhe-item.full{grid-column:1/-1}.mascara-resultado-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}.mascara-resultado-header .section-title{flex:1;min-width:200px}.mascara-categoria-section{margin-bottom:24px}.mascara-categoria-titulo{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--accent-light);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border-strong);display:flex;align-items:center;gap:8px;letter-spacing:.5px}.mascara-categoria-titulo::before{content:'';width:4px;height:14px;background:var(--accent);border-radius:2px;flex-shrink:0}.mascara-grid{display:flex;flex-direction:column;gap:0}.mascara-grid-inner{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.mascara-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;cursor:pointer;transition:all .2s cubic-bezier(.4,0,.2,1)}.mascara-card:hover{border-color:var(--accent);background:var(--bg-card-hover);transform:translateY(-2px)}.mascara-card-titulo{font-size:13px;font-weight:600;color:var(--text-primary)}.mascara-texto{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);font-family:'Courier New',monospace;font-size:13px;line-height:1.6;padding:14px;resize:vertical;min-height:200px;transition:border-color .2s}.mascara-texto:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}.copy-feedback{font-size:13px;color:var(--status-concluido);font-weight:600;display:inline-flex;align-items:center;gap:6px;animation:fadeInOut 2s ease-in-out}@keyframes fadeInOut{0%,100%{opacity:0}50%{opacity:1}}.form-tabs-nav{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px;overflow-x:auto;scrollbar-width:none}.form-tabs-nav::-webkit-scrollbar{display:none}.form-tab-btn{background:0;border:0;color:var(--text-muted);font-size:12px;font-weight:700;padding:10px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .2s;letter-spacing:.3px;text-transform:uppercase;display:flex;align-items:center;gap:6px}.form-tab-btn:hover{color:var(--text-secondary)}.form-tab-btn.active{color:var(--accent-light);border-bottom-color:var(--accent)}.form-tab-btn .tab-badge{background:var(--accent);color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}.form-tab-btn.has-error .tab-badge{background:#ef4444}.form-tab-panel{display:none}.form-tab-panel.active{display:block}.field-error{font-size:11px;color:#ef4444;margin-top:4px;display:none}.field-error.visible{display:block}input.field-invalid,select.field-invalid,textarea.field-invalid{border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.15)!important}.city-search-wrapper{position:relative}.city-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--bg-card);border:1px solid var(--border-strong);border-top:0;border-radius:0 0 var(--radius-md) var(--radius-md);max-height:220px;overflow-y:auto;z-index:400;box-shadow:0 6px 16px rgba(0,0,0,.4);display:none}.city-dropdown-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s;display:flex;flex-direction:column;gap:3px}.city-dropdown-item:last-child{border-bottom:0}.city-dropdown-item:hover{background:var(--bg-card-hover)}.city-dropdown-name{font-size:13px;font-weight:600;color:var(--text-primary)}.city-dropdown-meta{font-size:11px;color:var(--text-secondary);display:flex;gap:8px}.city-dropdown-badge{background:rgba(26,108,245,.12);padding:2px 7px;border-radius:10px}.city-readonly{background:rgba(13,31,60,.5)!important;color:var(--text-secondary)!important;cursor:not-allowed!important}.toggle-switch-row{display:flex;align-items:center;gap:12px;padding:12px 0}.toggle-switch{position:relative;width:44px;height:24px;flex-shrink:0}.toggle-switch input{opacity:0;width:0;height:0}.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;transition:.3s}.toggle-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:var(--text-muted);border-radius:50%;transition:.3s}.toggle-switch input:checked+.toggle-slider{background:var(--accent);border-color:var(--accent)}.toggle-switch input:checked+.toggle-slider::before{transform:translateX(20px);background:#fff}.toggle-label{font-size:13px;font-weight:600;color:var(--text-secondary)}.toggle-label.on{color:var(--accent-light)}.mudanca-section{margin-top:16px;padding:16px;background:rgba(26,108,245,.05);border:1px solid var(--border);border-radius:var(--radius-md)}.form-nav-actions{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);gap:10px}.form-nav-actions .btn-group{display:flex;gap:8px}.tab-progress{display:flex;gap:6px;align-items:center;padding:0 24px 0;margin-bottom:0}.tab-progress-step{width:8px;height:8px;border-radius:50%;background:var(--border-strong);transition:all .3s}.tab-progress-step.done{background:var(--status-concluido)}.tab-progress-step.active{background:var(--accent);width:20px;border-radius:4px}.empty-state{text-align:center;padding:48px 16px;color:var(--text-muted);font-size:14px}.localization-search-wrapper{position:relative}.localization-results{position:absolute;top:100%;left:0;right:0;background:var(--bg-card);border:1px solid var(--border-strong);border-top:0;border-radius:0 0 var(--radius-md) var(--radius-md);max-height:300px;overflow-y:auto;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.3)}.localization-result-item{padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}.localization-result-item:last-child{border-bottom:0}.localization-result-item:hover{background:var(--bg-card-hover)}.localization-result-name{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:6px}.localization-result-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--text-secondary)}.localization-meta-badge{background:rgba(26,108,245,.12);padding:3px 8px;border-radius:12px}.localization-info{background:rgba(26,108,245,.08);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;margin-top:12px;font-size:13px;color:var(--text-secondary)}.localization-info-title{font-weight:600;color:var(--accent-light);margin-bottom:6px}.localization-info-detail{display:flex;gap:6px;align-items:center;margin:4px 0}.localization-info-label{color:var(--text-muted);font-weight:600;min-width:80px}.checkbox-group{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}.checkbox-label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text-primary);user-select:none;transition:color .2s}.checkbox-label:hover{color:var(--accent-light)}.checkbox-label input[type="checkbox"]{width:18px;height:18px;cursor:pointer;accent-color:var(--accent);border-radius:4px}.checkbox-label input[type="checkbox"]:focus{outline:2px solid var(--accent);outline-offset:2px}.loading{position:relative}.loading::after{content:'';position:absolute;inset:0;background:rgba(5,12,24,.4);animation:pulse 1.5s infinite;border-radius:inherit}@keyframes pulse{0%,100%{opacity:0}50%{opacity:1}}@media (max-width:1024px){.board{padding:16px;gap:16px}.column{min-width:280px}}@media (max-width:900px){.detalhes-actions{justify-content:space-between}.detalhes-actions .btn-sm{flex:1;max-width:calc(50% - 4px)}}@media (max-width:768px){.app-header{padding:0 16px;height:auto;flex-direction:column;align-items:flex-start}.header-left,.header-right{width:100%}.header-right{justify-content:flex-start}.board{flex-direction:column;padding:12px;gap:12px}.column{max-width:100%;min-width:unset}.modal{max-width:95vw}.form-grid{grid-template-columns:1fr}.detalhes-grid{grid-template-columns:1fr}.mascara-grid-inner{grid-template-columns:1fr}.detalhes-actions{gap:6px;flex-direction:row}.detalhes-actions .btn-sm{flex:1;padding:6px 8px;font-size:11px}.btn-text{display:none}}@media (max-width:600px){.btn-primary{padding:8px 12px;font-size:12px}.btn-sm{padding:5px 10px;font-size:11px;gap:4px}.header-title{font-size:16px}.modal-title{font-size:15px}.card{padding:10px 12px}.form-actions{gap:6px;flex-direction:row}.form-actions .btn{flex:1;min-width:80px}.detalhes-actions{flex-direction:column}.detalhes-actions .btn-sm{width:100%}.mascara-resultado-header{flex-direction:column;align-items:flex-start}.mascara-resultado-header .btn{align-self:flex-start}}@media (max-width:480px){.header-title{font-size:14px}.header-subtitle{font-size:10px;padding:3px 8px}.modal-title{font-size:13px}.btn-primary{padding:7px 10px;font-size:11px;gap:3px}.btn-primary .btn-text{display:inline}.btn-sm{padding:5px 8px;font-size:10px;min-height:auto;gap:3px}.btn-sm .btn-text{display:inline}.card{padding:8px 10px}.card-header{gap:6px}.card-nome{font-size:12px}.card-protocolo{font-size:10px;padding:1px 5px}.form-grid{gap:8px}.form-section-title{font-size:10px;margin:12px 0 8px}.detalhe-label{font-size:9px}.detalhe-valor{font-size:12px}}@media (max-width:360px){.header-title{font-size:12px}.btn-primary{padding:6px 8px;font-size:10px;gap:2px}.btn-primary .btn-text{display:none}.btn-sm{padding:4px 6px;font-size:9px;gap:2px}.btn-sm .btn-text{display:none}.card{padding:6px 8px}.card-nome{font-size:11px}.form-group label{font-size:11px}.modal-header{padding:16px 16px 12px;gap:8px}.modal-close{font-size:20px;padding:2px 4px}}
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-left">
+            <h1 class="header-title">SAC Técnico G3 - André Ryan</h1>
+            <span class="header-subtitle">Controle de Atendimentos</span>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-primary" id="btnNovoAtendimento" title="Criar Novo Atendimento"><span>+</span> <span class="btn-text">Novo Atendimento</span></button>
+        </div>
+    </header>
+
+    <main class="board">
+        <section class="column" id="col-novo">
+            <div class="column-header"><span class="column-dot dot-novo"></span><h2 class="column-title">Novo</h2><span class="column-count" id="count-novo">0</span></div>
+            <div class="column-body" id="cards-novo" data-status="novo"></div>
+        </section>
+        <section class="column" id="col-em-atendimento">
+            <div class="column-header"><span class="column-dot dot-em-atendimento"></span><h2 class="column-title">Em Atendimento</h2><span class="column-count" id="count-em-atendimento">0</span></div>
+            <div class="column-body" id="cards-em-atendimento" data-status="em-atendimento"></div>
+        </section>
+        <section class="column" id="col-concluido">
+            <div class="column-header"><span class="column-dot dot-concluido"></span><h2 class="column-title">Concluído</h2><span class="column-count" id="count-concluido">0</span></div>
+            <div class="column-body" id="cards-concluido" data-status="concluido"></div>
+        </section>
+    </main>
+
+    <!-- MODAL: FORMULÁRIO -->
+    <div class="modal-overlay" id="modalForm" style="display:none;">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalFormTitle">Novo Atendimento</h2>
+                <button class="modal-close" id="btnFecharForm">&times;</button>
+            </div>
+            <!-- Barra de progresso das abas -->
+            <div class="tab-progress" id="tabProgress">
+                <div class="tab-progress-step active" id="prog-1"></div>
+                <div class="tab-progress-step" id="prog-2"></div>
+                <div class="tab-progress-step" id="prog-3"></div>
+                <div class="tab-progress-step" id="prog-4"></div>
+                <div class="tab-progress-step" id="prog-5"></div>
+            </div>
+            <div class="modal-body">
+                <form id="formAtendimento" novalidate>
+                    <input type="hidden" id="fieldId" />
+                    <!-- NAV DAS ABAS -->
+                    <nav class="form-tabs-nav" id="formTabsNav">
+                        <button type="button" class="form-tab-btn active" data-tab="1">👤 <span>Cliente</span></button>
+                        <button type="button" class="form-tab-btn" data-tab="2">📍 <span>Endereço</span></button>
+                        <button type="button" class="form-tab-btn" data-tab="3">🔧 <span>Equipamentos</span></button>
+                        <button type="button" class="form-tab-btn" data-tab="4">📋 <span>Atendimento</span></button>
+                        <button type="button" class="form-tab-btn" data-tab="5">🏠 <span>Mudança</span></button>
+                    </nav>
+
+                    <!-- ABA 1: DADOS DO CLIENTE -->
+                    <div class="form-tab-panel active" id="tab-panel-1">
+                        <div class="form-section-title">Dados do Cliente</div>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label>Nome Completo <span class="required">*</span></label>
+                                <input type="text" id="fieldNome" placeholder="Nome completo do cliente" autocomplete="off" />
+                                <span class="field-error" id="err-nome">Nome é obrigatório.</span>
+                            </div>
+                            <div class="form-group">
+                                <label>CPF <span class="required">*</span></label>
+                                <input type="text" id="fieldCpf" maxlength="14" placeholder="000.000.000-00" autocomplete="off" />
+                                <span class="field-error" id="err-cpf">CPF inválido ou obrigatório.</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Telefone 1</label>
+                                <input type="text" id="fieldTelefone1" maxlength="15" placeholder="(00) 00000-0000" autocomplete="off" />
+                            </div>
+                            <div class="form-group">
+                                <label>Telefone 2</label>
+                                <input type="text" id="fieldTelefone2" maxlength="15" placeholder="(00) 00000-0000" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="form-nav-actions">
+                            <div class="btn-group"><button type="button" class="btn btn-ghost" id="btnCancelarForm">Cancelar</button></div>
+                            <div class="btn-group"><button type="button" class="btn btn-primary" id="btnTab1Next">Próximo →</button></div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 2: ENDEREÇO -->
+                    <div class="form-tab-panel" id="tab-panel-2">
+                        <div class="form-section-title">Endereço do Cliente</div>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label>Cidade <span class="required">*</span></label>
+                                <div class="city-search-wrapper">
+                                    <input type="text" id="fieldCidadeBusca" placeholder="Digite para buscar a cidade..." autocomplete="off" />
+                                    <div class="city-dropdown" id="cityDropdown"></div>
+                                </div>
+                                <input type="hidden" id="fieldCidade" />
+                                <span class="field-error" id="err-cidade">Selecione uma cidade válida da lista.</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Região</label>
+                                <input type="text" id="fieldRegiao" readonly class="city-readonly" placeholder="Preenchido automaticamente" />
+                            </div>
+                            <div class="form-group">
+                                <label>Estado</label>
+                                <input type="text" id="fieldEstado" readonly class="city-readonly" placeholder="Preenchido automaticamente" />
+                            </div>
+                            <div class="form-group">
+                                <label>Bairro</label>
+                                <div class="city-search-wrapper">
+                                    <input type="text" id="fieldBairro" placeholder="Bairro (preenchimento manual)" autocomplete="off" />
+                                    <div class="city-dropdown" id="bairroDropdown"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Rua</label>
+                                <input type="text" id="fieldRua" placeholder="Rua / Avenida" autocomplete="off" />
+                            </div>
+                            <div class="form-group">
+                                <label>Número</label>
+                                <input type="text" id="fieldNumero" placeholder="Nº" autocomplete="off" />
+                            </div>
+                            <div class="form-group">
+                                <label>CEP</label>
+                                <input type="text" id="fieldCep" maxlength="9" placeholder="00000-000" autocomplete="off" />
+                            </div>
+                            <div class="form-group">
+                                <label>Ponto de Referência</label>
+                                <input type="text" id="fieldReferencia" placeholder="Ex: Próximo ao mercado" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="form-nav-actions">
+                            <div class="btn-group"><button type="button" class="btn btn-ghost" id="btnTab2Prev">← Anterior</button></div>
+                            <div class="btn-group"><button type="button" class="btn btn-primary" id="btnTab2Next">Próximo →</button></div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 3: EQUIPAMENTOS -->
+                    <div class="form-tab-panel" id="tab-panel-3">
+                        <div class="form-section-title">Equipamentos do Cliente</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Roteador <span class="required">*</span></label>
+                                <select id="fieldModeloRoteador">
+                                    <option value="">Selecione o roteador...</option>
+                                    <option value="TP-Link">TP-Link</option>
+                                    <option value="ONT TP-Link">ONT TP-Link</option>
+                                    <option value="ONT Huawei">ONT Huawei</option>
+                                    <option value="D-Link">D-Link</option>
+                                    <option value="Huawei">Huawei</option>
+                                    <option value="Multilaser LTE">Multilaser LTE</option>
+                                </select>
+                                <span class="field-error" id="err-roteador">Selecione o modelo do roteador.</span>
+                            </div>
+                            <div class="form-group">
+                                <label>ONU <span class="required">*</span></label>
+                                <select id="fieldModeloOnu">
+                                    <option value="">Selecione a ONU...</option>
+                                    <option value="Huawei">Huawei</option>
+                                    <option value="Cianet">Cianet</option>
+                                    <option value="Datacom">Datacom</option>
+                                    <option value="Datacom Grande">Datacom Grande</option>
+                                    <option value="FiberHome">FiberHome</option>
+                                </select>
+                                <span class="field-error" id="err-onu">Selecione o modelo da ONU.</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Sinal</label>
+                                <input type="text" id="fieldSinal" placeholder="Ex: -22 dBm" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="form-nav-actions">
+                            <div class="btn-group"><button type="button" class="btn btn-ghost" id="btnTab3Prev">← Anterior</button></div>
+                            <div class="btn-group"><button type="button" class="btn btn-primary" id="btnTab3Next">Próximo →</button></div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 4: DADOS DO ATENDIMENTO -->
+                    <div class="form-tab-panel" id="tab-panel-4">
+                        <div class="form-section-title">Dados do Atendimento</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Protocolo <span class="required">*</span></label>
+                                <input type="text" id="fieldProtocolo" placeholder="Número do protocolo" autocomplete="off" />
+                                <span class="field-error" id="err-protocolo">Protocolo é obrigatório.</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Status <span class="required">*</span></label>
+                                <select id="fieldStatus">
+                                    <option value="novo">Aberto</option>
+                                    <option value="em-atendimento">Em Andamento</option>
+                                    <option value="concluido">Concluído</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Problema <span class="required">*</span></label>
+                                <textarea id="fieldProblema" rows="3" placeholder="Descreva o problema relatado pelo cliente..."></textarea>
+                                <span class="field-error" id="err-problema">Descreva o problema.</span>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Solução <span class="required">*</span></label>
+                                <textarea id="fieldSolucao" rows="3" placeholder="Descreva a solução aplicada..."></textarea>
+                                <span class="field-error" id="err-solucao">Descreva a solução.</span>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Observações</label>
+                                <textarea id="fieldObservacoes" rows="2" placeholder="Informações adicionais (opcional)"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-nav-actions">
+                            <div class="btn-group"><button type="button" class="btn btn-ghost" id="btnTab4Prev">← Anterior</button></div>
+                            <div class="btn-group"><button type="button" class="btn btn-primary" id="btnTab4Next">Próximo →</button></div>
+                        </div>
+                    </div>
+
+                    <!-- ABA 5: MUDANÇA DE ENDEREÇO -->
+                    <div class="form-tab-panel" id="tab-panel-5">
+                        <div class="form-section-title">Mudança de Endereço <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--text-muted)">(opcional)</span></div>
+                        <div class="toggle-switch-row">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleMudanca" />
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-label" id="toggleMudancaLabel">Ativar Mudança de Endereço</span>
+                        </div>
+                        <div class="mudanca-section" id="mudancaSection" style="display:none;">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Cidade Antiga <span class="required">*</span></label>
+                                    <div class="city-search-wrapper">
+                                        <input type="text" id="fieldCidadeAntigaBusca" placeholder="Buscar cidade de origem..." autocomplete="off" />
+                                        <div class="city-dropdown" id="cityDropdownAntiga"></div>
+                                    </div>
+                                    <input type="hidden" id="fieldOrigem" />
+                                    <span class="field-error" id="err-origem">Selecione a cidade de origem.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cidade Nova <span class="required">*</span></label>
+                                    <div class="city-search-wrapper">
+                                        <input type="text" id="fieldCidadeNovaBusca" placeholder="Buscar cidade de destino..." autocomplete="off" />
+                                        <div class="city-dropdown" id="cityDropdownNova"></div>
+                                    </div>
+                                    <input type="hidden" id="fieldDestino" />
+                                    <span class="field-error" id="err-destino">Selecione a cidade de destino.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Bairro Novo <span class="required">*</span></label>
+                                    <input type="text" id="fieldBairroNovo" placeholder="Bairro no novo endereço" autocomplete="off" />
+                                    <span class="field-error" id="err-bairro-novo">Informe o bairro novo.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Rua Nova <span class="required">*</span></label>
+                                    <input type="text" id="fieldRuaNova" placeholder="Rua no novo endereço" autocomplete="off" />
+                                    <span class="field-error" id="err-rua-nova">Informe a rua nova.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Número Novo <span class="required">*</span></label>
+                                    <input type="text" id="fieldNumeroNovo" placeholder="Nº" autocomplete="off" />
+                                    <span class="field-error" id="err-numero-novo">Informe o número novo.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>CEP Novo <span class="required">*</span></label>
+                                    <input type="text" id="fieldCepNovo" maxlength="9" placeholder="00000-000" autocomplete="off" />
+                                    <span class="field-error" id="err-cep-novo">Informe o CEP novo.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Data da Mudança <span class="required">*</span></label>
+                                    <input type="date" id="fieldDataMudanca" />
+                                    <span class="field-error" id="err-data-mudanca">Informe uma data válida para a mudança.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Horário da visita/agendamento <span class="required">*</span></label>
+                                    <select id="fieldHorarioMudanca">
+                                        <option value="">Selecione...</option>
+                                        <option value="Manhã">Manhã</option>
+                                        <option value="Tarde">Tarde</option>
+                                        <option value="Noite">Noite</option>
+                                    </select>
+                                    <span class="field-error" id="err-horario-mudanca">Selecione o horário da visita.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Localização</label>
+                                    <input type="text" id="fieldLocalizacao" placeholder="Ponto de referência/localização (opcional)" autocomplete="off" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Taxa de Mudança</label>
+                                    <input type="number" id="fieldTaxa" min="0" step="0.01" placeholder="Deixe vazio se isento" />
+                                </div>
+                                <!-- Condicional: com taxa → forma de pagamento -->
+                                <div class="form-group" id="grupoPagamento" style="display:none;">
+                                    <label>Forma de Pagamento <span class="required">*</span></label>
+                                    <select id="fieldFormaPagamento">
+                                        <option value="">Selecione...</option>
+                                        <option value="Pix">Pix</option>
+                                        <option value="Espécie">Espécie</option>
+                                        <option value="Boleto">Boleto</option>
+                                    </select>
+                                    <span class="field-error" id="err-pagamento">Selecione a forma de pagamento.</span>
+                                </div>
+                                <!-- Condicional: sem taxa → motivo de isenção -->
+                                <div class="form-group" id="grupoIsencao" style="display:none;">
+                                    <label>Motivo de Isenção <span class="required">*</span></label>
+                                    <select id="fieldIsencao">
+                                        <option value="">Selecione...</option>
+                                        <option value="12 meses">12 meses na base</option>
+                                        <option value="Autorização superior">Autorização de superior</option>
+                                    </select>
+                                    <span class="field-error" id="err-isencao">Selecione o motivo de isenção.</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-nav-actions">
+                            <div class="btn-group"><button type="button" class="btn btn-ghost" id="btnTab5Prev">← Anterior</button></div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-ghost" id="btnCancelarForm2">Cancelar</button>
+                                <button type="submit" class="btn btn-primary" id="btnSalvar">✔ Salvar Atendimento</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DETALHES -->
+    <div class="modal-overlay" id="modalDetalhes" style="display:none;">
+        <div class="modal modal-large">
+            <div class="modal-header"><h2 class="modal-title" id="detalhesNome">Detalhes</h2><button class="modal-close" id="btnFecharDetalhes">&times;</button></div>
+            <div class="modal-body">
+            <div class="detalhes-actions">
+                    <button class="btn btn-sm btn-warning" id="btnEditarAtendimento" title="Editar"><span>✏️</span> <span class="btn-text">Editar</span></button>
+                    <button class="btn btn-sm btn-info" id="btnMoverStatus" title="Mover Status"><span></span></button>
+                    <button class="btn btn-sm btn-success" id="btnGerarMascara" title="Gerar Máscara"><span>📋</span> <span class="btn-text">Gerar Máscara</span></button>
+                    <button class="btn btn-sm btn-danger" id="btnExcluirAtendimento" title="Excluir"><span>🗑️</span> <span class="btn-text">Excluir</span></button>
+                </div>
+                <div class="detalhes-grid" id="detalhesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MÁSCARAS -->
+    <div class="modal-overlay" id="modalMascara" style="display:none;">
+        <div class="modal modal-large">
+            <div class="modal-header"><h2 class="modal-title">Gerar Máscara</h2><button class="modal-close" id="btnFecharMascara">&times;</button></div>
+            <div class="modal-body">
+                <div id="mascaraLista"><div class="mascara-grid" id="mascaraGrid"></div></div>
+                <div id="mascaraResultado" style="display:none;">
+                    <div class="mascara-resultado-header"><h3 class="section-title" id="mascaraResultadoTitulo"></h3><button class="btn btn-ghost btn-sm" id="btnVoltarMascaras" title="Voltar"><span>←</span> <span class="btn-text">Voltar</span></button></div>
+                    <textarea class="mascara-texto" id="mascaraTexto" readonly rows="12"></textarea>
+                    <div class="form-actions"><button class="btn btn-primary" id="btnCopiarMascara" title="Copiar para Área de Transferência"><span>📋</span> <span class="btn-text">Copiar</span></button><span class="copy-feedback" id="copyFeedback" style="display:none;">✅ Copiado!</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

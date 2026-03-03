@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Teste de Máscaras - SAC Técnico</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #f5f5f5; }
+        .test { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #0066cc; }
+        .pass { border-left-color: #00aa00; }
+        .fail { border-left-color: #cc0000; }
+        pre { background: #f0f0f0; padding: 10px; overflow-x: auto; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Teste de Sistema de Máscaras</h1>
+    <div id="results"></div>
+    
+    <script>
+        // Simular dados para teste
+        const testData = {
+            id: '12345',
+            nome: 'João Silva do Amaral',
+            cpf: '123.456.789-00',
+            protocolo: 'PROTO-2024-001',
+            telefone1: '(86) 99999-9999',
+            telefone2: '(86) 98888-8888',
+            problema: 'Sem conexão na fibra óptica',
+            solucao: 'Limpeza de conectores e aumento de sinal',
+            sinal: '-15 dBm',
+            modeloRoteador: 'TP-LINK',
+            modeloOnu: 'CIANET',
+            disponibilidade: 'Manhã, Tarde',
+            taxa: 'R$ 50,00',
+            forma_pagamento: 'PIX',
+            horario: '14:30',
+            data_agendada: '25/12/2024',
+            bairro: 'Ininga',
+            cidade: 'Teresina',
+            rua: 'Rua das Flores',
+            numero: '123',
+            referencia: 'Próximo à padaria',
+            cep: '64000-000',
+            observacoes: 'Cliente atrasado em 2 pagamentos',
+            origem: 'Centro',
+            destino: 'Sudeste',
+        };
+
+        // Máscara de teste simples
+        const maskTemplate = `
+CLIENTE: {nome}
+CPF: {cpf}
+PROTOCOLO: {protocolo}
+TELEFONE: {telefone}
+SINAL: {sinal}
+EQUIPAMENTO: {equipamentos}
+ROTEADOR: {modeloRoteador}
+ONU: {modeloOnu}
+PROBLEMA: {problema}
+SOLUÇÃO: {solucao}
+DISPONIBILIDADE: {disponibilidade}
+FORMA DE PAGAMENTO: {forma_pagamento}
+TAXA: {taxa}
+DATA: {data_agendada}
+HORÁRIO: {horario}
+LOCALIZAÇÃO: {cidade} - {bairro}
+RUA: {rua}, {numero}
+CEP: {cep}
+REFERÊNCIA: {referencia}
+OBSERVAÇÕES: {observacoes}
+MUDANÇA: de {origem} para {destino}
+`;
+
+        // Função de teste - implementação similar ao código real
+        const testMaskFilling = () => {
+            const results = [];
+            
+            // Equipamentos
+            const equipamentos = [testData.modeloRoteador, testData.modeloOnu].filter(e => e).join(' + ') || '—';
+            
+            // Mapa de variáveis
+            const vars = {
+                '{nome}': testData.nome || '—',
+                '{cpf}': testData.cpf || '—',
+                '{protocolo}': testData.protocolo || '—',
+                '{problema}': testData.problema || '—',
+                '{solucao}': testData.solucao || '—',
+                '{equipamentos}': equipamentos,
+                '{modeloRoteador}': testData.modeloRoteador || '—',
+                '{modeloOnu}': testData.modeloOnu || '—',
+                '{sinal}': testData.sinal || '—',
+                '{telefone}': testData.telefone1 || testData.telefone2 || '—',
+                '{disponibilidade}': testData.disponibilidade || '—',
+                '{taxa}': testData.taxa || '—',
+                '{forma_pagamento}': testData.forma_pagamento || '—',
+                '{origem}': testData.origem || '—',
+                '{destino}': testData.destino || '—',
+                '{horario}': testData.horario || '—',
+                '{data_agendada}': testData.data_agendada || '—',
+                '{bairro}': testData.bairro || '—',
+                '{cidade}': testData.cidade || '—',
+                '{rua}': testData.rua || '—',
+                '{numero}': testData.numero || '—',
+                '{referencia}': testData.referencia || '—',
+                '{cep}': testData.cep || '—',
+                '{observacoes}': testData.observacoes || '—'
+            };
+            
+            // Preenchimento com regex (como no código real)
+            let filledTemplate = maskTemplate;
+            Object.entries(vars).forEach(([k, v]) => {
+                const regex = new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+                filledTemplate = filledTemplate.replace(regex, v);
+            });
+            
+            // Testes
+            const tests = [
+                { name: 'Nome preenchido', check: () => filledTemplate.includes('João Silva do Amaral') },
+                { name: 'CPF preenchido', check: () => filledTemplate.includes('123.456.789-00') },
+                { name: 'Protocolo preenchido', check: () => filledTemplate.includes('PROTO-2024-001') },
+                { name: 'Telefone preenchido', check: () => filledTemplate.includes('(86) 99999-9999') },
+                { name: 'Sinal preenchido', check: () => filledTemplate.includes('-15 dBm') },
+                { name: 'Equipamentos combinados', check: () => filledTemplate.includes('TP-LINK + CIANET') },
+                { name: 'Roteador preenchido', check: () => filledTemplate.includes('TP-LINK') },
+                { name: 'ONU preenchida', check: () => filledTemplate.includes('CIANET') },
+                { name: 'Problema preenchido', check: () => filledTemplate.includes('Sem conexão na fibra óptica') },
+                { name: 'Solução preenchida', check: () => filledTemplate.includes('Limpeza de conectores') },
+                { name: 'Disponibilidade preenchida', check: () => filledTemplate.includes('Manhã, Tarde') },
+                { name: 'Forma de pagamento preenchida', check: () => filledTemplate.includes('PIX') },
+                { name: 'Taxa preenchida', check: () => filledTemplate.includes('R$ 50,00') },
+                { name: 'Data agendada preenchida', check: () => filledTemplate.includes('25/12/2024') },
+                { name: 'Horário preenchido', check: () => filledTemplate.includes('14:30') },
+                { name: 'Bairro preenchido', check: () => filledTemplate.includes('Ininga') },
+                { name: 'Cidade preenchida', check: () => filledTemplate.includes('Teresina') },
+                { name: 'Rua preenchida', check: () => filledTemplate.includes('Rua das Flores') },
+                { name: 'Número preenchido', check: () => filledTemplate.includes('123') },
+                { name: 'CEP preenchido', check: () => filledTemplate.includes('64000-000') },
+                { name: 'Referência preenchida', check: () => filledTemplate.includes('Próximo à padaria') },
+                { name: 'Observações preenchidas', check: () => filledTemplate.includes('Cliente atrasado') },
+                { name: 'Origem preenchida', check: () => filledTemplate.includes('Centro') },
+                { name: 'Destino preenchido', check: () => filledTemplate.includes('Sudeste') },
+                { name: 'Nenhuma variável deixada em branco', check: () => !filledTemplate.includes('{') && !filledTemplate.includes('}') },
+            ];
+            
+            return { filledTemplate, tests };
+        };
+
+        // Executar testes
+        const { filledTemplate, tests } = testMaskFilling();
+        const resultsDiv = document.getElementById('results');
+        let passCount = 0;
+        let failCount = 0;
+
+        tests.forEach(test => {
+            const passed = test.check();
+            if (passed) passCount++; else failCount++;
+            const div = document.createElement('div');
+            div.className = `test ${passed ? 'pass' : 'fail'}`;
+            div.innerHTML = `<strong>${passed ? '✅' : '❌'} ${test.name}</strong>`;
+            resultsDiv.appendChild(div);
+        });
+
+        // Resultado final
+        const finalDiv = document.createElement('div');
+        finalDiv.className = `test ${failCount === 0 ? 'pass' : 'fail'}`;
+        finalDiv.innerHTML = `<h3>${failCount === 0 ? '✅ TODOS OS TESTES PASSARAM!' : '❌ ALGUNS TESTES FALHARAM'}</h3>
+            <p><strong>Resultados: ${passCount}/${tests.length} testes passaram</strong></p>`;
+        resultsDiv.appendChild(finalDiv);
+
+        // Mostrar template preenchido
+        const templateDiv = document.createElement('div');
+        templateDiv.className = 'test';
+        templateDiv.innerHTML = `<h3>📋 Template Preenchido:</h3><pre>${filledTemplate}</pre>`;
+        resultsDiv.appendChild(templateDiv);
+    </script>
+</body>
+</html>

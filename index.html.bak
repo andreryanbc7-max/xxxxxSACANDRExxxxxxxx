@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SAC Técnico - Sistema de Gestão de Atendimentos com Kanban">
+    <title>SAC Técnico — Kanban Profissional</title>
+    <style>
+        :root{--bg-base:#050c18;--bg-gradient:linear-gradient(135deg,#050c18 0%,#0a1628 50%,#0d1f3c 100%);--bg-surface:#0d1f3c;--bg-card:#0f2244;--bg-card-hover:#132a52;--bg-modal:#0a1628;--bg-input:#071020;--bg-column:rgba(13,31,60,.6);--accent:#1a6cf5;--accent-hover:#2278ff;--accent-glow:rgba(26,108,245,.25);--accent-light:#4d9bff;--status-novo:#1a6cf5;--status-em-atendimento:#f59e0b;--status-concluido:#10b981;--text-primary:#e8f0fe;--text-secondary:#8ba3cc;--text-muted:#4a6080;--text-label:#6b8ab0;--border:rgba(26,108,245,.18);--border-strong:rgba(26,108,245,.35);--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:22px;--shadow-card:0 2px 12px rgba(0,0,0,.45),0 0 0 1px var(--border);--shadow-modal:0 24px 64px rgba(0,0,0,.7),0 0 0 1px var(--border-strong)}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg-gradient);background-attachment:fixed;color:var(--text-primary);min-height:100vh;font-size:14px;line-height:1.5;overflow-x:hidden}*{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.app-header{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:64px;background:rgba(5,12,24,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.4);gap:20px;flex-wrap:wrap}.header-left,.header-right{display:flex;align-items:center;gap:12px}.header-right{gap:10px}.header-title{font-size:20px;font-weight:700;color:var(--text-primary)}.header-subtitle{font-size:12px;color:var(--text-muted);padding:4px 10px;background:var(--bg-surface);border-radius:20px;border:1px solid var(--border);white-space:nowrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:0;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);white-space:nowrap;text-decoration:none;user-select:none;outline:0;min-height:36px}.btn:hover:not(:disabled){transform:translateY(-1px)}.btn:active:not(:disabled){transform:translateY(0)}.btn:disabled{opacity:.5;cursor:not-allowed}.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 12px var(--accent-glow)}.btn-primary:hover{background:var(--accent-hover);box-shadow:0 4px 16px var(--accent-glow)}.btn-info{background:rgba(26,108,245,.15);color:var(--accent-light);border:1px solid var(--border-strong)}.btn-info:hover{background:rgba(26,108,245,.25)}.btn-ghost{background:0;color:var(--text-secondary);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg-surface);border-color:var(--border-strong)}.btn-warning{background:rgba(245,158,11,.15);color:var(--status-em-atendimento);border:1px solid rgba(245,158,11,.3)}.btn-warning:hover{background:rgba(245,158,11,.25)}.btn-success{background:rgba(16,185,129,.15);color:var(--status-concluido);border:1px solid rgba(16,185,129,.3)}.btn-success:hover{background:rgba(16,185,129,.25)}.btn-danger{background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.25)}.btn-danger:hover{background:rgba(239,68,68,.2)}.btn-sm{padding:6px 12px;font-size:12px;border-radius:var(--radius-sm);min-height:unset}.btn-icon-only{padding:6px 8px;min-width:36px;min-height:36px}.btn-text{display:none}.btn .btn-text{display:inline}.btn span{display:flex;align-items:center;justify-content:center}.board{display:flex;gap:20px;padding:24px 28px;min-height:calc(100vh - 64px);overflow-x:auto;align-items:flex-start;contain:layout}.column{flex:1;min-width:300px;max-width:420px;background:var(--bg-column);border:1px solid var(--border);border-radius:var(--radius-xl);backdrop-filter:blur(8px);display:flex;flex-direction:column;overflow:hidden;contain:content}.column-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:rgba(5,12,24,.4);flex-shrink:0}.column-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}.dot-novo{background:var(--status-novo);box-shadow:0 0 8px var(--status-novo)}.dot-em-atendimento{background:var(--status-em-atendimento);box-shadow:0 0 8px var(--status-em-atendimento)}.dot-concluido{background:var(--status-concluido);box-shadow:0 0 8px var(--status-concluido)}.column-title{font-size:13px;font-weight:700;color:var(--text-primary);flex:1;text-transform:uppercase;letter-spacing:.5px}.column-count{background:var(--bg-surface);color:var(--text-secondary);font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid var(--border);flex-shrink:0;min-width:28px;text-align:center}.column-body{padding:14px;display:flex;flex-direction:column;gap:12px;min-height:120px;flex:1;overflow-y:auto}.column-body::-webkit-scrollbar{width:6px}.column-body::-webkit-scrollbar-track{background:0}.column-body::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;cursor:pointer;transition:all .2s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow-card);position:relative;overflow:hidden;will-change:transform,border-color}.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;transition:width .2s}.card[data-status="novo"]::before{background:var(--status-novo)}.card[data-status="em-atendimento"]::before{background:var(--status-em-atendimento)}.card[data-status="concluido"]::before{background:var(--status-concluido)}.card:hover{background:var(--bg-card-hover);border-color:var(--border-strong);transform:translateY(-2px)}.card:hover::before{width:4px}.card:focus{outline:2px solid var(--accent);outline-offset:-1px}.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px}.card-nome{font-size:13px;font-weight:700;flex:1;word-break:break-word}.card-protocolo{font-size:11px;color:var(--accent-light);background:rgba(26,108,245,.12);padding:2px 7px;border-radius:20px;white-space:nowrap;flex-shrink:0}.card-cpf{font-size:12px;color:var(--text-secondary);margin-bottom:8px;word-break:break-word}.card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.card-timer{font-size:11px;font-weight:700;font-family:'Courier New',monospace;color:var(--accent-light);background:rgba(26,108,245,.1);padding:3px 8px;border-radius:var(--radius-sm);white-space:nowrap}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease-out}@keyframes fadeIn{from{opacity:0}to{opacity:1}}.modal{background:var(--bg-modal);border:1px solid var(--border-strong);border-radius:var(--radius-xl);box-shadow:var(--shadow-modal);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}.modal::-webkit-scrollbar{width:8px}.modal::-webkit-scrollbar-track{background:0}.modal::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}.modal-large{max-width:850px}.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg-modal);z-index:1;gap:16px}.modal-title{font-size:17px;font-weight:700;flex:1}.modal-close{background:0;border:0;color:var(--text-muted);font-size:24px;cursor:pointer;padding:4px 8px;transition:color .2s;border-radius:var(--radius-sm)}.modal-close:hover{color:var(--text-primary)}.modal-body{padding:20px 24px 24px}.form-section-title{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin:18px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);letter-spacing:.5px}.form-section-title:first-child{margin-top:0}.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.form-group{display:flex;flex-direction:column;gap:6px}.form-group.full-width{grid-column:1/-1}label{font-size:12px;font-weight:600;color:var(--text-label);text-transform:uppercase;letter-spacing:.3px}.required{color:#ef4444;font-size:.9em}input,select,textarea{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);padding:10px 12px;font-size:13px;outline:0;width:100%;transition:border-color .2s,box-shadow .2s;font-family:inherit}input::placeholder,textarea::placeholder{color:var(--text-muted)}select{appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor'%3e%3cpath d='M6 9l6 6 6-6'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 10px center;background-size:20px;padding-right:36px}select option{background:var(--bg-input);color:var(--text-primary)}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}input:invalid,textarea:invalid{border-color:#ef4444}input:disabled,select:disabled,textarea:disabled{background:rgba(13,31,60,.3);opacity:.6;cursor:not-allowed}.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap}.form-error{font-size:12px;color:#ef4444;margin-top:4px}.form-success{font-size:12px;color:var(--status-concluido);margin-top:4px}.detalhes-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}.detalhes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:24px}.detalhe-item{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;transition:border-color .2s}.detalhe-item:hover{border-color:var(--border-strong)}.detalhe-label{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;letter-spacing:.5px}.detalhe-valor{font-size:13px;color:var(--text-primary);word-break:break-word}.detalhe-item.full{grid-column:1/-1}.mascara-resultado-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}.mascara-resultado-header .section-title{flex:1;min-width:200px}.mascara-categoria-section{margin-bottom:24px}.mascara-categoria-titulo{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--accent-light);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border-strong);display:flex;align-items:center;gap:8px;letter-spacing:.5px}.mascara-categoria-titulo::before{content:'';width:4px;height:14px;background:var(--accent);border-radius:2px;flex-shrink:0}.mascara-grid{display:flex;flex-direction:column;gap:0}.mascara-grid-inner{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.mascara-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;cursor:pointer;transition:all .2s cubic-bezier(.4,0,.2,1)}.mascara-card:hover{border-color:var(--accent);background:var(--bg-card-hover);transform:translateY(-2px)}.mascara-card-titulo{font-size:13px;font-weight:600;color:var(--text-primary)}.mascara-texto{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);font-family:'Courier New',monospace;font-size:13px;line-height:1.6;padding:14px;resize:vertical;min-height:200px;transition:border-color .2s}.mascara-texto:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}.copy-feedback{font-size:13px;color:var(--status-concluido);font-weight:600;display:inline-flex;align-items:center;gap:6px;animation:fadeInOut 2s ease-in-out}@keyframes fadeInOut{0%,100%{opacity:0}50%{opacity:1}}.empty-state{text-align:center;padding:48px 16px;color:var(--text-muted);font-size:14px}.localization-search-wrapper{position:relative}.localization-results{position:absolute;top:100%;left:0;right:0;background:var(--bg-card);border:1px solid var(--border-strong);border-top:0;border-radius:0 0 var(--radius-md) var(--radius-md);max-height:300px;overflow-y:auto;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.3)}.localization-result-item{padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}.localization-result-item:last-child{border-bottom:0}.localization-result-item:hover{background:var(--bg-card-hover)}.localization-result-name{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:6px}.localization-result-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--text-secondary)}.localization-meta-badge{background:rgba(26,108,245,.12);padding:3px 8px;border-radius:12px}.localization-info{background:rgba(26,108,245,.08);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;margin-top:12px;font-size:13px;color:var(--text-secondary)}.localization-info-title{font-weight:600;color:var(--accent-light);margin-bottom:6px}.localization-info-detail{display:flex;gap:6px;align-items:center;margin:4px 0}.localization-info-label{color:var(--text-muted);font-weight:600;min-width:80px}.checkbox-group{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}.checkbox-label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text-primary);user-select:none;transition:color .2s}.checkbox-label:hover{color:var(--accent-light)}.checkbox-label input[type="checkbox"]{width:18px;height:18px;cursor:pointer;accent-color:var(--accent);border-radius:4px}.checkbox-label input[type="checkbox"]:focus{outline:2px solid var(--accent);outline-offset:2px}.loading{position:relative}.loading::after{content:'';position:absolute;inset:0;background:rgba(5,12,24,.4);animation:pulse 1.5s infinite;border-radius:inherit}@keyframes pulse{0%,100%{opacity:0}50%{opacity:1}}@media (max-width:1024px){.board{padding:16px;gap:16px}.column{min-width:280px}}@media (max-width:900px){.detalhes-actions{justify-content:space-between}.detalhes-actions .btn-sm{flex:1;max-width:calc(50% - 4px)}}@media (max-width:768px){.app-header{padding:0 16px;height:auto;flex-direction:column;align-items:flex-start}.header-left,.header-right{width:100%}.header-right{justify-content:flex-start}.board{flex-direction:column;padding:12px;gap:12px}.column{max-width:100%;min-width:unset}.modal{max-width:95vw}.form-grid{grid-template-columns:1fr}.detalhes-grid{grid-template-columns:1fr}.mascara-grid-inner{grid-template-columns:1fr}.detalhes-actions{gap:6px;flex-direction:row}.detalhes-actions .btn-sm{flex:1;padding:6px 8px;font-size:11px}.btn-text{display:none}}@media (max-width:600px){.btn-primary{padding:8px 12px;font-size:12px}.btn-sm{padding:5px 10px;font-size:11px;gap:4px}.header-title{font-size:16px}.modal-title{font-size:15px}.card{padding:10px 12px}.form-actions{gap:6px;flex-direction:row}.form-actions .btn{flex:1;min-width:80px}.detalhes-actions{flex-direction:column}.detalhes-actions .btn-sm{width:100%}.mascara-resultado-header{flex-direction:column;align-items:flex-start}.mascara-resultado-header .btn{align-self:flex-start}}@media (max-width:480px){.header-title{font-size:14px}.header-subtitle{font-size:10px;padding:3px 8px}.modal-title{font-size:13px}.btn-primary{padding:7px 10px;font-size:11px;gap:3px}.btn-primary .btn-text{display:inline}.btn-sm{padding:5px 8px;font-size:10px;min-height:auto;gap:3px}.btn-sm .btn-text{display:inline}.card{padding:8px 10px}.card-header{gap:6px}.card-nome{font-size:12px}.card-protocolo{font-size:10px;padding:1px 5px}.form-grid{gap:8px}.form-section-title{font-size:10px;margin:12px 0 8px}.detalhe-label{font-size:9px}.detalhe-valor{font-size:12px}}@media (max-width:360px){.header-title{font-size:12px}.btn-primary{padding:6px 8px;font-size:10px;gap:2px}.btn-primary .btn-text{display:none}.btn-sm{padding:4px 6px;font-size:9px;gap:2px}.btn-sm .btn-text{display:none}.card{padding:6px 8px}.card-nome{font-size:11px}.form-group label{font-size:11px}.modal-header{padding:16px 16px 12px;gap:8px}.modal-close{font-size:20px;padding:2px 4px}}
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-left">
+            <h1 class="header-title">SAC Técnico G3 - André Ryan</h1>
+            <span class="header-subtitle">Controle de Atendimentos</span>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-primary" id="btnNovoAtendimento" title="Criar Novo Atendimento"><span>+</span> <span class="btn-text">Novo Atendimento</span></button>
+        </div>
+    </header>
+
+    <main class="board">
+        <section class="column" id="col-novo">
+            <div class="column-header"><span class="column-dot dot-novo"></span><h2 class="column-title">Novo</h2><span class="column-count" id="count-novo">0</span></div>
+            <div class="column-body" id="cards-novo" data-status="novo"></div>
+        </section>
+        <section class="column" id="col-em-atendimento">
+            <div class="column-header"><span class="column-dot dot-em-atendimento"></span><h2 class="column-title">Em Atendimento</h2><span class="column-count" id="count-em-atendimento">0</span></div>
+            <div class="column-body" id="cards-em-atendimento" data-status="em-atendimento"></div>
+        </section>
+        <section class="column" id="col-concluido">
+            <div class="column-header"><span class="column-dot dot-concluido"></span><h2 class="column-title">Concluído</h2><span class="column-count" id="count-concluido">0</span></div>
+            <div class="column-body" id="cards-concluido" data-status="concluido"></div>
+        </section>
+    </main>
+
+    <!-- MODAL: FORMULÁRIO -->
+    <div class="modal-overlay" id="modalForm" style="display:none;">
+        <div class="modal modal-large">
+            <div class="modal-header"><h2 class="modal-title" id="modalFormTitle">Novo Atendimento</h2><button class="modal-close" id="btnFecharForm">&times;</button></div>
+            <div class="modal-body">
+                <form id="formAtendimento">
+                    <input type="hidden" id="fieldId" />
+                    <div class="form-section-title">Dados Obrigatórios</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Nome <span class="required">*</span></label><input type="text" id="fieldNome" required /></div>
+                        <div class="form-group"><label>CPF <span class="required">*</span></label><input type="text" id="fieldCpf" maxlength="14" required /></div>
+                        <div class="form-group"><label>Protocolo <span class="required">*</span></label><input type="text" id="fieldProtocolo" required /></div>
+                    </div>
+                    <div class="form-section-title">Dados Opcionais</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Telefone 1</label><input type="text" id="fieldTelefone1" maxlength="15" /></div>
+                        <div class="form-group"><label>Telefone 2</label><input type="text" id="fieldTelefone2" maxlength="15" /></div>
+                        <div class="form-group"><label>Sinal</label><input type="text" id="fieldSinal" /></div>
+                        <div class="form-group"><label>Modelo Roteador</label><select id="fieldModeloRoteador"><option value="">Selecione...</option><option value="TP-LINK">TP-LINK</option><option value="HUAWEI">HUAWEI</option><option value="D-LINK">D-LINK</option><option value="MERCUSYS">MERCUSYS</option><option value="ONT-HUAWEI">ONT-HUAWEI</option><option value="ONT TP-LINK">ONT TP-LINK</option></select></div>
+                        <div class="form-group"><label>Modelo ONU</label><select id="fieldModeloOnu"><option value="">Selecione...</option><option value="CIANET">CIANET</option><option value="DATACOM">DATACOM</option><option value="FIBERHOME">FIBERHOME</option><option value="DATACOM GRANDE">DATACOM GRANDE</option><option value="ONU HUAWEI">ONU HUAWEI</option><option value="ONU INTELBRAS">ONU INTELBRAS</option></select></div>
+                    </div>
+                    <div class="form-section-title">🔍 Localização Inteligente</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width"><label>Busca Inteligente de Bairro/Cidade</label><div class="localization-search-wrapper"><input type="text" id="fieldBuscaLocalizacao" placeholder="Digite um bairro (ex: Ininga) ou cidade (ex: Timon)..." /><div class="localization-results" id="localizationResults" style="display:none;"></div></div><div class="localization-info" id="localizationInfo" style="display:none;"></div></div>
+                    </div>
+                    <div class="form-section-title">Agendamento & Pagamento</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width"><label>Disponibilidade</label><div class="checkbox-group"><label class="checkbox-label"><input type="checkbox" id="fieldDispoManhã" value="Manhã" /> Manhã (06h-12h)</label><label class="checkbox-label"><input type="checkbox" id="fieldDispoTarde" value="Tarde" /> Tarde (12h-18h)</label><label class="checkbox-label"><input type="checkbox" id="fieldDispoNoite" value="Noite" /> Noite (18h-22h)</label></div></div>
+                        <div class="form-group"><label>Data Agendada</label><input type="date" id="fieldDataAgendada" /></div>
+                        <div class="form-group"><label>Horário</label><input type="text" id="fieldHorario" placeholder="ex: 14:30" /></div>
+                        <div class="form-group"><label>Forma de Pagamento</label><select id="fieldFormaPagamento"><option value="">Selecione...</option><option value="Espécie">Espécie</option><option value="PIX">PIX</option><option value="Boleto">Boleto</option><option value="+ 12 MESES NA BASE">+ 12 MESES NA BASE</option><option value="ISENTO COM AUTORIZAÇÃO DE SUPERIOR">ISENTO COM AUTORIZAÇÃO DE SUPERIOR</option></select></div>
+                        <div class="form-group"><label>Taxa</label><input type="text" id="fieldTaxa" placeholder="ex: R$ 50,00" /></div>
+                    </div>
+                    <div class="form-section-title">Problema & Atendimento</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width"><label>Problema/Tipo de Atendimento</label><select id="fieldProblema"><option value="">Selecione...</option><option value="LENTIDÃO">LENTIDÃO</option><option value="OSCILAÇÃO">OSCILAÇÃO</option><option value="SEM CONEXÃO">SEM CONEXÃO</option><option value="LOS">LOS</option><option value="PON PISCANDO">PON PISCANDO</option><option value="ALARME DE ENERGIA">ALARME DE ENERGIA</option><option value="COMODATO DANIFICADO">COMODATO DANIFICADO</option><option value="REDE PARADA">REDE PARADA</option><option value="INSTABILIDADE">INSTABILIDADE</option><option value="QUEDA GERAL">QUEDA GERAL</option><option value="MUDANÇA DE ENDEREÇO">MUDANÇA DE ENDEREÇO</option><option value="MUDANÇA DE LOCAL">MUDANÇA DE LOCAL</option><option value="CANCELAMENTO">CANCELAMENTO</option><option value="OUTROS">OUTROS</option></select></div>
+                    </div>
+                    <div class="form-section-title">Endereço</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Cidade</label><select id="fieldCidade"><option value="">Selecione...</option><option value="Teresina">Teresina</option><option value="Timon">Timon</option><option value="Interior PI">Interior PI</option><option value="Interior MA">Interior MA</option></select></div>
+                        <div class="form-group"><label>Bairro</label><input type="text" id="fieldBairro" placeholder="Preenchido automaticamente (pode editar)" /></div>
+                        <div class="form-group"><label>Rua</label><input type="text" id="fieldRua" /></div>
+                        <div class="form-group"><label>Número</label><input type="text" id="fieldNumero" /></div>
+                        <div class="form-group"><label>CEP</label><input type="text" id="fieldCep" /></div>
+                        <div class="form-group"><label>Ponto de Referência</label><input type="text" id="fieldReferencia" /></div>
+                    </div>
+                    <div class="form-section-title">Localização para Mudança</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width"><label>Buscar Origem (Mudança)</label><div class="localization-search-wrapper"><input type="text" id="fieldBuscaOrigem" placeholder="Digite um bairro ou cidade para origem..." /><div class="localization-results" id="localizationResultsOrigem" style="display:none;"></div></div></div>
+                        <div class="form-group full-width"><label>Origem (Preenchida Automaticamente)</label><input type="text" id="fieldOrigem" placeholder="Será preenchida ao selecionar um local" readonly /></div>
+                        <div class="form-group full-width"><label>Buscar Destino (Mudança)</label><div class="localization-search-wrapper"><input type="text" id="fieldBuscaDestino" placeholder="Digite um bairro ou cidade para destino..." /><div class="localization-results" id="localizationResultsDestino" style="display:none;"></div></div></div>
+                        <div class="form-group full-width"><label>Destino (Preenchida Automaticamente)</label><input type="text" id="fieldDestino" placeholder="Será preenchida ao selecionar um local" readonly /></div>
+                    </div>
+                    <div class="form-group full-width"><label>Solução</label><textarea id="fieldSolucao" rows="2"></textarea></div>
+                    <div class="form-group full-width"><label>Observações</label><textarea id="fieldObservacoes" rows="2"></textarea></div>
+                    <div class="form-actions"><button type="button" class="btn btn-ghost" id="btnCancelarForm">Cancelar</button><button type="submit" class="btn btn-primary">Salvar</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DETALHES -->
+    <div class="modal-overlay" id="modalDetalhes" style="display:none;">
+        <div class="modal modal-large">
+            <div class="modal-header"><h2 class="modal-title" id="detalhesNome">Detalhes</h2><button class="modal-close" id="btnFecharDetalhes">&times;</button></div>
+            <div class="modal-body">
+            <div class="detalhes-actions">
+                    <button class="btn btn-sm btn-warning" id="btnEditarAtendimento" title="Editar"><span>✏️</span> <span class="btn-text">Editar</span></button>
+                    <button class="btn btn-sm btn-info" id="btnMoverStatus" title="Mover Status"><span></span></button>
+                    <button class="btn btn-sm btn-success" id="btnGerarMascara" title="Gerar Máscara"><span>📋</span> <span class="btn-text">Gerar Máscara</span></button>
+                    <button class="btn btn-sm btn-danger" id="btnExcluirAtendimento" title="Excluir"><span>🗑️</span> <span class="btn-text">Excluir</span></button>
+                </div>
+                <div class="detalhes-grid" id="detalhesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MÁSCARAS -->
+    <div class="modal-overlay" id="modalMascara" style="display:none;">
+        <div class="modal modal-large">
+            <div class="modal-header"><h2 class="modal-title">Gerar Máscara</h2><button class="modal-close" id="btnFecharMascara">&times;</button></div>
+            <div class="modal-body">
+                <div id="mascaraLista"><div class="mascara-grid" id="mascaraGrid"></div></div>
+                <div id="mascaraResultado" style="display:none;">
+                    <div class="mascara-resultado-header"><h3 class="section-title" id="mascaraResultadoTitulo"></h3><button class="btn btn-ghost btn-sm" id="btnVoltarMascaras" title="Voltar"><span>←</span> <span class="btn-text">Voltar</span></button></div>
+                    <textarea class="mascara-texto" id="mascaraTexto" readonly rows="12"></textarea>
+                    <div class="form-actions"><button class="btn btn-primary" id="btnCopiarMascara" title="Copiar para Área de Transferência"><span>📋</span> <span class="btn-text">Copiar</span></button><span class="copy-feedback" id="copyFeedback" style="display:none;">✅ Copiado!</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================
+           LÓGICA OTIMIZADA - PERFORMANCE E DESIGN (JS)
+           ============================================================ */
+
+        // 🔍 DATABASE DE BAIRROS E CIDADES - PI/MA
+        const LOCALIZATION_DB = {
+            barros_teresina: {
+                norte: [
+                    { nome: "Acarape", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Aeroporto", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Água Mineral", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Alegre", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Alto Alegre", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Bom Jesus", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Buenos Aires", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cabral", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Centro", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Chapadinha", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cidade Industrial", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Embrapa", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Itaperu", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Jacinta Andrade", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Mafrense", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Mafuá", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Marquês", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Matadouro", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Matinha", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Memorare", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Mocambinho", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Monte Verde", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Morro da Esperança", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Nova Brasília", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Olarias", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Alvorada", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Brasil", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Pirajá", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Por Enquanto", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Poti Velho", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Primavera", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Real Copagri", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Risoleta Neves", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Maria da Codipe", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Rosa", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Sofia", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "São Joaquim", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Operária", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila São Francisco", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Wall Ferraz", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Povoado São Vicente", zona: "Norte", cidade: "Teresina", estado: "PI", suporte_externo: "Suporte Externo São Vicente / Ativação São Vicente" },
+                    { nome: "Povoado São Vicente de Cima", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Povoado São Vicente de Baixo", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Povoado Boa Hora", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                    { nome: "Fazenda Soares", zona: "Norte", cidade: "Teresina", estado: "PI" },
+                ],
+                leste: [
+                    { nome: "Aroeiras", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Árvores Verdes", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Campestre", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cidade Jardim", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Fátima", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Horto", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Ininga", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Jockey", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Morada do Sol", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Morros", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Noivos", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Nova Teresina", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Novo Uruguai", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Mão Santa", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Universitário", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Pedra Mole", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Piçarreira", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Planalto", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Planalto Uruguai", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Porto do Centro", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Povoado Ave Verde", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Samapi", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Bárbara", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Isabel", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Lia", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "São Cristóvão", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "São João", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Satélite", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Socopo", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Soinho", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Tabajaras", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Uruguai", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vale do Gavião", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vale Quem Tem", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Verde Lar", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Santa Bárbara", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Uruguai", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Zoobotânico", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Meio Norte", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Madre Teresa", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Anita Ferraz", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Gurupá de Cima", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Gurupá de Baixo", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cacimba Velha", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Bandeirante", zona: "Leste", cidade: "Teresina", estado: "PI" },
+                ],
+                sudeste: [
+                    { nome: "Alto da Ressurreição", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Beira Rio", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Belterra", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Boa Esperança", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Bom Princípio", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Bom Sucesso", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Colorado", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Comprida", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Dirceu I e II", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cond. Lucídio Freitas", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cond. Montevideo", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Conj. Firmino Filho", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Curva São Paulo", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Deus Quer", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Extrema", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Flor do Campo", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Francisco Marreiros", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Frei Damião", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Gurupi", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Itararé", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Jardim Europa", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Livramento", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Lot. Vitória", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Manoel Evangelista", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Monte Horebe", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Novo Horizonte", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque do Sol", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Flamboyant", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Ideal", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Itararé", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Jurema", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Poti", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Progresso", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Pátio Ferroviário", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Pedro Balzi", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "PSH", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Recanto dos Pássaros", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Redonda", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Renascença I, II e III", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Res. Sol Nascente", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Residencial Dom Helder", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santana", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "São Raimundo I e II", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "São Sebastião", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Taboca", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Tancredo Neves", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Todos os Santos", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Usina Santana", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Verde Cap", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Coronel Carlos Falcão", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Deus Proverá", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila Mariana Fortes", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila São Raimundo", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "Recanto das Palmeiras", zona: "Sudeste", cidade: "Teresina", estado: "PI", nota: "Bairro da Zona Leste, porém atendido pela Zona Sudeste (rede)" },
+                    { nome: "São Taboca do Pau Ferrado", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                    { nome: "PSH Taboca", zona: "Sudeste", cidade: "Teresina", estado: "PI" },
+                ],
+                sul: [
+                    { nome: "Angélica", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Angelim", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Areias", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Bela Vista", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Brasilar", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Catarina", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Centro", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cidade Nova", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cristo Rei", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Distrito Industrial", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Eduardo Costa", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Esplanada", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Frei Serafim", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Ilhotas", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Irmã Dulce", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Lourival Parente", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Macaúba", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Mário Covas", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Monte Castelo", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Morada Nova", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Nossa Senhora das Graças", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Orgulho do Piauí", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Jacinta", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Juliana", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Piauí", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque São João", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Sul", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Vitória", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Pedra Miúda", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Piçarra", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Pio XII", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Portal da Alegria", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Porto Alegre", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Promorar", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Redenção", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Saci", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Clara", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Cruz", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Fé", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santa Luzia", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Santo Antônio", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "São Lourenço", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "São Pedro", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Tabuleta", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Torquato Neto", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Três Andares", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Triunfo", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vermelha", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vamos Ver o Sol", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Afonso Gil", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Vila da Paz", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Betinho", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Rodoviário", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Nova Alegria", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Parque Eliane", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "João Paulo", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Palitolândia", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                    { nome: "Cerâmica Cil", zona: "Sul", cidade: "Teresina", estado: "PI" },
+                ],
+            },
+            // CIDADES - INTERIORES E ESTADOS
+            cidades: [
+                // Interiores Norte - PI
+                { nome: "Esperantina", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Altos", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "José de Freitas", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "União", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Campo Maior", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Piripiri", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Piracuruca", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Batalha", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Barras", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Coivaras", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Matias Olímpio", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Miguel Alves", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Beneditinos", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Alto Longá", regiao: "Interior Norte do PI", estado: "PI" },
+                { nome: "Pau d'Arco do Piauí", regiao: "Interior Norte do PI", estado: "PI" },
+                // Interiores Sul - PI
+                { nome: "Passagem Franca do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Agricolândia", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Hugo Napoleão", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Várzea Grande", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São Gonçalo do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Jardim do Mulato", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Santo Antônio dos Milagres", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Angical do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Regeneração", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Amarante", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Miguel Leão", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Curralinhos", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Monsenhor Gil", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Lagoa do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Demerval Lobão", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Palmeirais", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Estaca Zero", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São Pedro do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Acauã", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Cristino Castro", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Dirceu Arcoverde", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Floriano", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Lagoinha do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Santa Cruz dos Milagres", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Água Branca", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Luzilândia", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Nazária", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Prata do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São José do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São Félix do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São Miguel da Baixa Grande", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Uruçuí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Francinópolis", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Elesbão Veloso", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Santa Rosa do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Tanque do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Alegrete do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Aroeiras do Itaim", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Arraial", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Aroazes", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Barra d'Alcântara", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Barro Duro", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Caldeirão Grande do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Francisco Macedo", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Fronteiras", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Jaicós", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Marcolândia", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Massapê do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Monsenhor Hipólito", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Padre Marcos", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Pio IX", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São Julião", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Simões", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Vila Nova do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Bela Vista do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Betânia do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Caridade do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Conceição do Canindé", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Curral Novo do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Jacobina do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Lagoa do Barro do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Patos do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Paulistana", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Queimada Nova", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São Francisco de Assis do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Olho d'Água do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Valença do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Novo Oriente do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Oeiras", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Cajazeiras do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Pimenteiras", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São João da Varjota", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Inhuma", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Colônia do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Ipiranga do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Lagoa do Sítio", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Bocaína", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São João da Canabrava", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São Luís do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Dom Expedito Lopes", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Santo Antônio de Lisboa", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Francisco Santos", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Campo Grande do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Geminiano", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Santana do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Belém do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Picos", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Sussuapara", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Alagoinha do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São Julião do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Paquetá do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Santa Cruz do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Wall Ferraz do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Nazaré do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Santo Inácio do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Campinas do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Floresta do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Matões", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Parnarama", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Isaías Coelho", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Veras Mendes", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Itainópolis", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "Simplício Mendes", regiao: "Interior Sul do PI", estado: "PI" },
+                { nome: "São João do Piauí", regiao: "Interior Sul do PI", estado: "PI" },
+                // Maranhão
+                { nome: "Timon", regiao: "Interior do MA", estado: "MA" },
+                { nome: "Bacabal", regiao: "Interior do MA", estado: "MA" },
+                { nome: "Itapecuru Mirim", regiao: "Interior do MA", estado: "MA" },
+                { nome: "Alto Alegre do Maranhão", regiao: "Interior do MA", estado: "MA" },
+                { nome: "São Mateus", regiao: "Interior do MA", estado: "MA" },
+                { nome: "Codó", regiao: "Interior do MA", estado: "MA" },
+                { nome: "Coroatá", regiao: "Interior do MA", estado: "MA" },
+                { nome: "Timbiras", regiao: "Interior do MA", estado: "MA" },
+                { nome: "São Francisco do Maranhão", regiao: "Interior do MA", estado: "MA" },
+            ],
+            // BAIRROS DE TIMON - MA
+            bairros_timon: [
+                { nome: "Bela Vista I", cidade: "Timon", estado: "MA" },
+                { nome: "Boa Esperança", cidade: "Timon", estado: "MA" },
+                { nome: "Boa Vista", cidade: "Timon", estado: "MA" },
+                { nome: "Cajueiro", cidade: "Timon", estado: "MA" },
+                { nome: "Centro", cidade: "Timon", estado: "MA" },
+                { nome: "Centro Operário", cidade: "Timon", estado: "MA" },
+                { nome: "Cidade Nova I", cidade: "Timon", estado: "MA" },
+                { nome: "Cinturão Verde", cidade: "Timon", estado: "MA" },
+                { nome: "Conjunto Boa Vista", cidade: "Timon", estado: "MA" },
+                { nome: "Conjunto Júlia Almeida", cidade: "Timon", estado: "MA" },
+                { nome: "Emílio Falcão", cidade: "Timon", estado: "MA" },
+                { nome: "Flores I", cidade: "Timon", estado: "MA" },
+                { nome: "Formosa", cidade: "Timon", estado: "MA" },
+                { nome: "Glória", cidade: "Timon", estado: "MA" },
+                { nome: "Jóia", cidade: "Timon", estado: "MA" },
+                { nome: "Loteamento Boa Vista", cidade: "Timon", estado: "MA" },
+                { nome: "Marimar", cidade: "Timon", estado: "MA" },
+                { nome: "Mateuzinho", cidade: "Timon", estado: "MA" },
+                { nome: "Miguel Arrais", cidade: "Timon", estado: "MA" },
+                { nome: "Mutirão", cidade: "Timon", estado: "MA" },
+                { nome: "Novo Tempo", cidade: "Timon", estado: "MA" },
+                { nome: "Parque Aliança", cidade: "Timon", estado: "MA" },
+                { nome: "Parque Alvorada", cidade: "Timon", estado: "MA" },
+                { nome: "Parque Karina", cidade: "Timon", estado: "MA" },
+                { nome: "Parque Piauí", cidade: "Timon", estado: "MA" },
+                { nome: "Parque União", cidade: "Timon", estado: "MA" },
+                { nome: "Pedro Patrício", cidade: "Timon", estado: "MA" },
+                { nome: "Planalto Boa Esperança", cidade: "Timon", estado: "MA" },
+                { nome: "Planalto Formosa", cidade: "Timon", estado: "MA" },
+                { nome: "Residencial Júlia Almeida", cidade: "Timon", estado: "MA" },
+                { nome: "Residencial Palestina", cidade: "Timon", estado: "MA" },
+                { nome: "Residencial Primavera", cidade: "Timon", estado: "MA" },
+                { nome: "Santo Antônio", cidade: "Timon", estado: "MA" },
+                { nome: "São Benedito", cidade: "Timon", estado: "MA" },
+                { nome: "São Francisco I", cidade: "Timon", estado: "MA" },
+                { nome: "São Marcos", cidade: "Timon", estado: "MA" },
+                { nome: "Sete Estrelas", cidade: "Timon", estado: "MA" },
+                { nome: "Vila Angélica", cidade: "Timon", estado: "MA" },
+                { nome: "Vila do Bec", cidade: "Timon", estado: "MA" },
+                { nome: "Vila Monteiro", cidade: "Timon", estado: "MA" },
+                { nome: "Vila Osmar", cidade: "Timon", estado: "MA" },
+            ],
+        };
+
+        // 🔤 NORMALIZADOR DE TEXTO (remove acentos e converte para lowercase) - COM CACHE
+        const normalizationCache = {};
+        const normalizeText = (text) => {
+            if (normalizationCache[text]) return normalizationCache[text];
+            const normalized = text
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+            normalizationCache[text] = normalized;
+            return normalized;
+        };
+
+        // 🔍 SISTEMA DE BUSCA INTELIGENTE
+        const searchLocalization = (query) => {
+            if (!query || query.length < 1) return [];
+            
+            const normalized = normalizeText(query);
+            const results = [];
+            const seen = new Set();
+
+            // Buscar em bairros de Teresina
+            Object.entries(LOCALIZATION_DB.barros_teresina).forEach(([zona, bairros]) => {
+                bairros.forEach(bairro => {
+                    if (normalizeText(bairro.nome).includes(normalized)) {
+                        const key = `${bairro.nome}|${bairro.zona}|${bairro.cidade}`;
+                        if (!seen.has(key)) {
+                            seen.add(key);
+                            results.push({
+                                type: 'bairro',
+                                nome: bairro.nome,
+                                zona: bairro.zona,
+                                cidade: bairro.cidade,
+                                estado: bairro.estado,
+                                suporte_externo: bairro.suporte_externo || null,
+                                nota: bairro.nota || null,
+                            });
+                        }
+                    }
+                });
+            });
+
+            // Buscar em bairros de Timon
+            LOCALIZATION_DB.bairros_timon.forEach(bairro => {
+                if (normalizeText(bairro.nome).includes(normalized)) {
+                    const key = `${bairro.nome}|${bairro.cidade}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        results.push({
+                            type: 'bairro',
+                            nome: bairro.nome,
+                            cidade: bairro.cidade,
+                            estado: bairro.estado,
+                        });
+                    }
+                }
+            });
+
+            // Buscar em cidades
+            LOCALIZATION_DB.cidades.forEach(cidade => {
+                if (normalizeText(cidade.nome).includes(normalized)) {
+                    const key = `${cidade.nome}|${cidade.regiao}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        results.push({
+                            type: 'cidade',
+                            nome: cidade.nome,
+                            regiao: cidade.regiao,
+                            estado: cidade.estado,
+                        });
+                    }
+                }
+            });
+
+            return results;
+        };
+
+        // CONFIGURAÇÃO E CONSTANTES
+        const CONFIG = {
+            STORAGE_KEY: 'sac_kanban_v3',
+            DATA_RETENTION_MS: 86400000, // 24 horas
+            TIMER_INTERVAL: 2000, // Atualiza timers a cada 2s, não 1s
+            DEBOUNCE_MS: 300,
+            CACHE_DURATION: 5000,
+        };
+
+        const STATUSES = ['novo', 'em-atendimento', 'concluido'];
+
+        // MÁSCARAS COM LAZY LOADING
+        const MASCARAS = [
+            { categoria: "Gerais", titulo: "1 - Protocolo de Atendimento", template: `*Problema / Situação: {problema}\n*Conclusão / Solução: {solucao}\n*Protocolo Smart: {protocolo}\n*Sinal (SE NECESSÁRIO): {sinal}\n*Telefone de contato: {telefone}` },
+            { categoria: "Gerais", titulo: "2 - Lentidão / Sem Conexão / Oscilação", template: `Problema: {problema}\nSolução: {solucao}\nEquipamento Do Cliente: {equipamento}\nAparelho usado para teste:\nIpv6: Ok\nDNS: 10.8.8.8 / 10.4.4.4\nVia Cabo: Download - (Preencher se velocidade não bate)\n2.4g - Canal: XXXX / 20mhz / Download - (Preencher se velocidade não bate)\n5g - Canal: XXXX / 80mhz ou 20/40/80 Mhz / Download - (Preencher se velocidade não bate)\nSinal: {sinal}\nTelefone De Contato: {telefone}\nProtocolo Smart: {protocolo}` },
+            { categoria: "Gerais", titulo: "3 - Troca de Senha", template: `Solicitação: Troca De Senha / SSID / Ocultar Rede / Alterar IP / Bloqueio\nAtualização Cadastral: "Ok"\nRoteador: {equipamento}\nNúmero De Telefone: {telefone}\nProtocolo Smart: {protocolo}\n2.4GHz - Ok\n5.8GHz - Ok` },
+            { categoria: "Gerais", titulo: "4 - OS Fiscalização", template: `FISCALIZAÇÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS de Valores", titulo: "5 - Comodato Danificado", template: `COMODATO DANIFICADO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Observação: Cliente ciente que a equipe realizará as verificações presencialmente no comodato danificado e verificará a possibilidade de cobrança.\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS de Valores", titulo: "6 - Propenso a Cancelamento", template: `PROPENSO A CANCELAMENTO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS Nível 1", titulo: "7 - Sem Acesso Remoto", template: `SEM ACESSO REMOTO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS Nível 1", titulo: "8 - Quedas Constantes", template: `QUEDAS CONSTANTES - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS Nível 1", titulo: "9 - Sem Conexão", template: `SEM CONEXÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS Nível 1", titulo: "10 - Oscilação", template: `OSCILAÇÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS Nível 1", titulo: "11 - Velocidade Não Bate", template: `VELOCIDADE NÃO BATE - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}\nOBS: Em casos de lentidão, citar precisamente o problema.` },
+            { categoria: "OS Nível 1", titulo: "12 - Lentidão", template: `LENTIDÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "OS Nível 1", titulo: "13 - Rechamada", template: `RECHAMADA - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}\nOBS: Rechamada realizada no SAC em até 15 dias após a última configuração.` },
+            { categoria: "OS Nível 1", titulo: "14 - Rechamada 60", template: `RECHAMADA 60 - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}\nOBS: Rechamada realizada no SAC após os 15 dias desde a última configuração.` },
+            { categoria: "OS Nível 1", titulo: "15 - Rechamada Externo", template: `RECHAMADA EXTERNO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}\nOBS: Rechamada em até 15 dias após a visita da equipe de campo.` },
+            { categoria: "OS Nível 1", titulo: "16 - Equipamento Descolou", template: `EQUIPAMENTO DESCOLOU - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS Nível 1", titulo: "17 - Outros (Nível 1)", template: `OUTROS - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "OS Nível 1", titulo: "18 - Instalou Recente", template: `INSTALOU RECENTE - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}\nOBS: Abertura de OS para clientes instalados há até 2 meses.` },
+            { categoria: "OS Nível 2", titulo: "19 - LOS", template: `LOS - SAC SUPORTE\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "OS Nível 2", titulo: "20 - PON Piscando", template: `PON PISCANDO - SAC SUPORTE\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "OS Nível 2", titulo: "21 - Sinal Alto", template: `SINAL ALTO - SAC SUPORTE\n*Problema do cliente: {sinal}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "OS Nível 2", titulo: "22 - Outros (Nível 2)", template: `OUTROS - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "23 - Quedas Constantes (Retenção)", template: `QUEDAS CONSTANTES - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "24 - Sem Conexão (Retenção)", template: `SEM CONEXÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "25 - Oscilação (Retenção)", template: `OSCILAÇÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "26 - Velocidade Não Bate (Retenção)", template: `VELOCIDADE NÃO BATE - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "27 - Lentidão (Retenção)", template: `LENTIDÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "28 - Equipamento Descolou (Retenção)", template: `EQUIPAMENTO DESCOLOU - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "29 - Outros (Retenção)", template: `OUTROS - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "30 - LOS (Retenção)", template: `LOS - SAC SUPORTE\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "31 - PON Piscando (Retenção)", template: `PON PISCANDO - SAC SUPORTE\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Suporte Retenção", titulo: "32 - Sinal Alto (Retenção)", template: `SINAL ALTO - SAC SUPORTE\n*Problema do cliente: {sinal}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "33 - Sem Conexão (Ativação Recente)", template: `SEM CONEXÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "34 - Lentidão (Ativação Recente)", template: `LENTIDÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "35 - Oscilação (Ativação Recente)", template: `OSCILAÇÃO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "36 - PON Piscando (Ativação Recente)", template: `PON PISCANDO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "37 - LOS (Ativação Recente)", template: `LOS - SAC SUPORTE\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "38 - Velocidade Não Bate (Ativação Recente)", template: `VELOCIDADE NÃO BATE - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "39 - Equipamento Descolou (Ativação Recente)", template: `EQUIPAMENTO DESCOLOU - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "40 - Outros (Ativação Recente)", template: `OUTROS - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "41 - Fibra Baixa (Ativação Recente)", template: `FIBRA BAIXA - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Ativação Recente", titulo: "42 - Sinal Alto (Ativação Recente)", template: `SINAL ALTO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Fibra Baixa", titulo: "43 - Fibra Baixa", template: `FIBRA BAIXA - SAC SUPORTE\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Mudanças", titulo: "44 - Mudança de Local", template: `MUDANÇA DE LOCAL - SAC SUPORTE\n*Motivo: {problema}\n*Taxa: {taxa}\n*Forma de pagamento: {forma_pagamento}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Mudanças", titulo: "45 - Mudança de Endereço", template: `MUDANÇA DE ENDEREÇO ({origem} > {destino})\nHORÁRIO: {horario}\nTELEFONE PARA CONTATO: {telefone}\nTAXA: R$ {taxa}\nFORMA DE PAGAMENTO: {forma_pagamento}\nDATA AGENDADA: {data_agendada}\nENDEREÇO: {endereco}\nBAIRRO: {bairro}\nREFERÊNCIA: {referencia}\nCEP: {cep}\nLOCALIZAÇÃO: {localizacao}\nEQUIPAMENTO JÁ VAI ESTAR NO NOVO ENDEREÇO\nPROTOCOLO ou TELEFONE: {protocolo}\nACEITE: OK` },
+            { categoria: "Suporte Recente", titulo: "46 - Rechamada Externo (Suporte Recente)", template: `RECHAMADA EXTERNO - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo: {protocolo}` },
+            { categoria: "Suporte Recente", titulo: "47 - Comodato Danificado (Suporte Recente)", template: `COMODATO DANIFICADO - SAC SUPORTE\n*Problema: {problema}\n*Observação: Cliente ciente que a equipe realizará as verificações presencialmente no equipamento danificado.\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` },
+            { categoria: "Rede Mesh", titulo: "48 - Suporte Rede Mesh", template: `SUPORTE REDE MESH - SAC SUPORTE\n*Problema do cliente: {problema}\n*Modelo dos equipamentos: {equipamentos}\n*Disponibilidade: {disponibilidade}\n*Telefone: {telefone}\n*Localização: {localizacao}\n*Protocolo ou Telefone: {protocolo}` }
+        ];
+
+        // ESTADO
+        let atendimentos = [];
+        let atualId = null;
+        let timerInterval = null;
+        let mascarasCache = null;
+
+        // CACHE DOM SELECTORS (Reduz buscar repetidas no DOM)
+        const DOM = {
+            // Modais
+            modalForm: () => document.getElementById('modalForm'),
+            modalDetalhes: () => document.getElementById('modalDetalhes'),
+            modalMascara: () => document.getElementById('modalMascara'),
+            formAtendimento: () => document.getElementById('formAtendimento'),
+            detalhesGrid: () => document.getElementById('detalhesGrid'),
+            detalhesNome: () => document.getElementById('detalhesNome'),
+            mascaraGrid: () => document.getElementById('mascaraGrid'),
+            mascaraLista: () => document.getElementById('mascaraLista'),
+            mascaraResultado: () => document.getElementById('mascaraResultado'),
+            mascaraTexto: () => document.getElementById('mascaraTexto'),
+            copyFeedback: () => document.getElementById('copyFeedback'),
+            // Botões
+            btnNovoAtendimento: () => document.getElementById('btnNovoAtendimento'),
+            btnFecharForm: () => document.getElementById('btnFecharForm'),
+            btnCancelarForm: () => document.getElementById('btnCancelarForm'),
+            btnGerarMascara: () => document.getElementById('btnGerarMascara'),
+            btnMoverStatus: () => document.getElementById('btnMoverStatus'),
+            btnEditarAtendimento: () => document.getElementById('btnEditarAtendimento'),
+            btnExcluirAtendimento: () => document.getElementById('btnExcluirAtendimento'),
+            btnVoltarMascaras: () => document.getElementById('btnVoltarMascaras'),
+            btnCopiarMascara: () => document.getElementById('btnCopiarMascara'),
+            btnFecharDetalhes: () => document.getElementById('btnFecharDetalhes'),
+            btnFecharMascara: () => document.getElementById('btnFecharMascara'),
+            // Formulário
+            fieldId: () => document.getElementById('fieldId'),
+            fieldNome: () => document.getElementById('fieldNome'),
+            fieldCpf: () => document.getElementById('fieldCpf'),
+            fieldProtocolo: () => document.getElementById('fieldProtocolo'),
+            fieldTelefone1: () => document.getElementById('fieldTelefone1'),
+            fieldTelefone2: () => document.getElementById('fieldTelefone2'),
+            fieldSinal: () => document.getElementById('fieldSinal'),
+            fieldModeloRoteador: () => document.getElementById('fieldModeloRoteador'),
+            fieldModeloOnu: () => document.getElementById('fieldModeloOnu'),
+            fieldProblema: () => document.getElementById('fieldProblema'),
+            fieldSolucao: () => document.getElementById('fieldSolucao'),
+            fieldDispoManhã: () => document.getElementById('fieldDispoManhã'),
+            fieldDispoTarde: () => document.getElementById('fieldDispoTarde'),
+            fieldDispoNoite: () => document.getElementById('fieldDispoNoite'),
+            fieldTaxa: () => document.getElementById('fieldTaxa'),
+            fieldFormaPagamento: () => document.getElementById('fieldFormaPagamento'),
+            fieldHorario: () => document.getElementById('fieldHorario'),
+            fieldDataAgendada: () => document.getElementById('fieldDataAgendada'),
+            fieldCidade: () => document.getElementById('fieldCidade'),
+            fieldBairro: () => document.getElementById('fieldBairro'),
+            fieldRua: () => document.getElementById('fieldRua'),
+            fieldNumero: () => document.getElementById('fieldNumero'),
+            fieldCep: () => document.getElementById('fieldCep'),
+            fieldReferencia: () => document.getElementById('fieldReferencia'),
+            fieldOrigem: () => document.getElementById('fieldOrigem'),
+            fieldDestino: () => document.getElementById('fieldDestino'),
+            fieldBuscaOrigem: () => document.getElementById('fieldBuscaOrigem'),
+            fieldBuscaDestino: () => document.getElementById('fieldBuscaDestino'),
+            localizationResultsOrigem: () => document.getElementById('localizationResultsOrigem'),
+            localizationResultsDestino: () => document.getElementById('localizationResultsDestino'),
+            fieldObservacoes: () => document.getElementById('fieldObservacoes'),
+            fieldBuscaLocalizacao: () => document.getElementById('fieldBuscaLocalizacao'),
+            localizationResults: () => document.getElementById('localizationResults'),
+            localizationInfo: () => document.getElementById('localizationInfo'),
+            modalFormTitle: () => document.getElementById('modalFormTitle'),
+        };
+
+        // UTILITÁRIOS
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const formatarTempo = (ms) => {
+            const s = Math.floor(ms / 1000);
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const seg = s % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+        };
+
+        const debounce = (fn, ms) => {
+            let timeout;
+            return (...args) => {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => fn(...args), ms);
+            };
+        };
+
+        // STORAGE
+        const salvar = () => {
+            const dados = atendimentos.filter(a => (Date.now() - a.criadoEm) < CONFIG.DATA_RETENTION_MS);
+            localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(dados));
+        };
+
+        const carregar = () => {
+            try {
+                const dados = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || '[]');
+                atendimentos = dados.filter(a => (Date.now() - a.criadoEm) < CONFIG.DATA_RETENTION_MS);
+            } catch {
+                atendimentos = [];
+            }
+        };
+
+        // RENDERING EFICIENTE (Otimizado com DocumentFragment para reduzir reflows)
+        const renderCards = (status) => {
+            const col = document.getElementById(`cards-${status}`);
+            const list = atendimentos.filter(a => a.status === status);
+            const count = document.getElementById(`count-${status}`);
+            
+            count.textContent = list.length;
+            
+            if (list.length === 0) {
+                col.innerHTML = '<div class="empty-state">Vazio</div>';
+                return;
+            }
+            
+            col.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+            list.forEach(a => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.status = a.status;
+                card.dataset.id = a.id;
+                card.tabIndex = 0;
+                card.addEventListener('click', () => abrirDetalhes(a.id));
+                card.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') abrirDetalhes(a.id);
+                });
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="card-nome">${esc(a.nome)}</span>
+                        <span class="card-protocolo">#${esc(a.protocolo)}</span>
+                    </div>
+                    <div class="card-cpf">CPF: ${esc(a.cpf)}</div>
+                    <div class="card-footer">
+                        <span class="card-timer" data-id="${a.id}">${formatarTempo(Date.now() - a.criadoEm)}</span>
+                    </div>
+                `;
+                fragment.appendChild(card);
+            });
+            col.appendChild(fragment);
+        };
+
+        const render = () => {
+            STATUSES.forEach(renderCards);
+        };
+
+        // DETALHES
+        const abrirDetalhes = (id) => {
+            atualId = id;
+            const a = atendimentos.find(x => x.id === id);
+            if (!a) return;
+
+            DOM.detalhesNome().textContent = a.nome;
+            
+            const btnMover = DOM.btnMoverStatus();
+            const prox = { 'novo': 'em-atendimento', 'em-atendimento': 'concluido' }[a.status];
+            
+            if (prox) {
+                btnMover.style.display = '';
+                const icone = a.status === 'novo' ? '▶' : '✔';
+                const texto = a.status === 'novo' ? 'Iniciar' : 'Concluir';
+                btnMover.innerHTML = `<span>${icone}</span> <span class="btn-text">${texto}</span>`;
+                btnMover.setAttribute('title', a.status === 'novo' ? 'Iniciar Atendimento' : 'Concluir Atendimento');
+            } else {
+                btnMover.style.display = 'none';
+            }
+
+            const campos = [
+                ['Status', a.status],
+                ['Protocolo', a.protocolo],
+                ['CPF', a.cpf],
+                ['Telefone', a.telefone1 || a.telefone2 || '—'],
+                ['Equipamento', a.equipamento || '—'],
+                ['Tipo de Problema/Atendimento', a.problema || '—', true],
+                ['Solução', a.solucao || '—', true],
+            ];
+
+            let html = campos.map(([label, valor, full]) => 
+                `<div class="detalhe-item${full ? ' full' : ''}">
+                    <div class="detalhe-label">${label}</div>
+                    <div class="detalhe-valor">${esc(valor)}</div>
+                </div>`
+            ).join('');
+
+            DOM.detalhesGrid().innerHTML = html;
+            toggleModal('modalDetalhes', true);
+        };
+
+        // MÁSCARAS
+        const gerarMascarasHtml = () => {
+            if (mascarasCache) return mascarasCache;
+
+            const cats = {};
+            MASCARAS.forEach(m => {
+                if (!cats[m.categoria]) cats[m.categoria] = [];
+                cats[m.categoria].push(m);
+            });
+
+            let html = '';
+            Object.entries(cats).forEach(([cat, list]) => {
+                html += `<div class="mascara-categoria-section"><h4 class="mascara-categoria-titulo">${cat}</h4>
+                    <div class="mascara-grid-inner">`;
+                list.forEach(m => {
+                    html += `<div class="mascara-card" data-template="${m.titulo.replace(/"/g, '&quot;')}">${m.titulo}</div>`;
+                });
+                html += `</div></div>`;
+            });
+
+            mascarasCache = html;
+            return html;
+        };
+
+        const abrirMascaras = () => {
+            const grid = DOM.mascaraGrid();
+            grid.innerHTML = gerarMascarasHtml();
+            
+            grid.addEventListener('click', (e) => {
+                if (e.target.classList.contains('mascara-card')) {
+                    const titulo = e.target.textContent;
+                    const mascara = MASCARAS.find(m => m.titulo === titulo);
+                    if (!mascara) return;
+
+                    const a = atendimentos.find(x => x.id === atualId);
+                    if (!a) return;
+
+                    let template = mascara.template;
+                    
+                    // Junção de roteador + ONU
+                    const equipamentos = [a.modeloRoteador, a.modeloOnu].filter(e => e).join(' + ') || '—';
+                    
+                    // Mapa completo de variáveis com fallback seguro
+                    const vars = {
+                        '{nome}': a.nome || '—',
+                        '{cpf}': a.cpf || '—',
+                        '{protocolo}': a.protocolo || '—',
+                        '{problema}': a.problema || '—',
+                        '{solucao}': a.solucao || '—',
+                        '{equipamentos}': equipamentos,
+                        '{modeloRoteador}': a.modeloRoteador || '—',
+                        '{modeloOnu}': a.modeloOnu || '—',
+                        '{sinal}': a.sinal || '—',
+                        '{telefone}': a.telefone1 || a.telefone2 || '—',
+                        '{disponibilidade}': a.disponibilidade || '—',
+                        '{taxa}': a.taxa || '—',
+                        '{forma_pagamento}': a.forma_pagamento || '—',
+                        '{origem}': a.origem || '—',
+                        '{destino}': a.destino || '—',
+                        '{horario}': a.horario || '—',
+                        '{data_agendada}': a.data_agendada || '—',
+                        '{bairro}': a.bairro || '—',
+                        '{cidade}': a.cidade || '—',
+                        '{rua}': a.rua || '—',
+                        '{numero}': a.numero || '—',
+                        '{referencia}': a.referencia || '—',
+                        '{cep}': a.cep || '—',
+                        '{observacoes}': a.observacoes || '—'
+                    };
+
+                    // Substituição otimizada com regex para performance
+                    Object.entries(vars).forEach(([k, v]) => {
+                        const regex = new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+                        template = template.replace(regex, v);
+                    });
+
+                    DOM.mascaraTexto().value = template;
+                    DOM.mascaraLista().style.display = 'none';
+                    DOM.mascaraResultado().style.display = '';
+                }
+            });
+
+            toggleModal('modalDetalhes', false);
+            toggleModal('modalMascara', true);
+        };
+
+        // ATUALIZAR TIMERS
+        const atualizarTimers = () => {
+            const agora = Date.now();
+            atendimentos.forEach(a => {
+                if (a.status !== 'concluido') {
+                    const el = document.querySelector(`.card-timer[data-id="${a.id}"]`);
+                    if (el) el.textContent = formatarTempo(agora - a.criadoEm);
+                }
+            });
+        };
+
+        // VALIDAÇÃO DE FORMULÁRIO
+        const validarFormulario = () => {
+            const nome = DOM.fieldNome().value.trim();
+            const cpf = DOM.fieldCpf().value.trim();
+            const protocolo = DOM.fieldProtocolo().value.trim();
+
+            if (!nome) {
+                alert('Nome é obrigatório');
+                return false;
+            }
+            if (!cpf) {
+                alert('CPF é obrigatório');
+                return false;
+            }
+            if (!protocolo) {
+                alert('Protocolo é obrigatório');
+                return false;
+            }
+            return true;
+        };
+
+        // FORMULÁRIO (Otimizado com cache DOM)
+        DOM.formAtendimento().addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!validarFormulario()) return;
+
+            // Compilar disponibilidade (checkboxes)
+            const disponiblidades = [];
+            if (DOM.fieldDispoManhã().checked) disponiblidades.push('Manhã');
+            if (DOM.fieldDispoTarde().checked) disponiblidades.push('Tarde');
+            if (DOM.fieldDispoNoite().checked) disponiblidades.push('Noite');
+            const disponibilidadeCompilada = disponiblidades.join(', ') || '—';
+
+            // Formatar data agendada (yyyy-mm-dd -> dd/mm/yyyy)
+            const dataAgendada = DOM.fieldDataAgendada().value;
+            const dataFormatada = dataAgendada ? dataAgendada.split('-').reverse().join('/') : '—';
+
+            const id = DOM.fieldId().value;
+            const dados = {
+                id: id || Date.now().toString(36),
+                status: id ? atendimentos.find(x => x.id === id)?.status : 'novo',
+                criadoEm: id ? atendimentos.find(x => x.id === id)?.criadoEm : Date.now(),
+                nome: DOM.fieldNome().value.trim(),
+                cpf: DOM.fieldCpf().value.trim(),
+                protocolo: DOM.fieldProtocolo().value.trim(),
+                telefone1: DOM.fieldTelefone1().value.trim(),
+                telefone2: DOM.fieldTelefone2().value.trim(),
+                problema: DOM.fieldProblema().value.trim(),
+                solucao: DOM.fieldSolucao().value.trim(),
+                sinal: DOM.fieldSinal().value.trim(),
+                modeloRoteador: DOM.fieldModeloRoteador().value.trim(),
+                modeloOnu: DOM.fieldModeloOnu().value.trim(),
+                disponibilidade: disponibilidadeCompilada,
+                taxa: DOM.fieldTaxa().value.trim(),
+                forma_pagamento: DOM.fieldFormaPagamento().value.trim(),
+                horario: DOM.fieldHorario().value.trim(),
+                data_agendada: dataFormatada,
+                cidade: DOM.fieldCidade().value.trim(),
+                bairro: DOM.fieldBairro().value.trim(),
+                rua: DOM.fieldRua().value.trim(),
+                numero: DOM.fieldNumero().value.trim(),
+                cep: DOM.fieldCep().value.trim(),
+                referencia: DOM.fieldReferencia().value.trim(),
+                origem: DOM.fieldOrigem().value.trim(),
+                destino: DOM.fieldDestino().value.trim(),
+                observacoes: DOM.fieldObservacoes().value.trim(),
+            };
+
+            if (id) {
+                const idx = atendimentos.findIndex(x => x.id === id);
+                if (idx >= 0) atendimentos[idx] = { ...atendimentos[idx], ...dados };
+            } else {
+                atendimentos.push(dados);
+            }
+
+            salvar();
+            render();
+            toggleModal('modalForm', false);
+        });
+
+        // EDITAR ATENDIMENTO
+        DOM.btnEditarAtendimento().addEventListener('click', () => {
+            const a = atendimentos.find(x => x.id === atualId);
+            if (!a) return;
+
+            // Carregar todos os campos usando cache DOM para performance
+            DOM.fieldId().value = a.id;
+            DOM.fieldNome().value = a.nome;
+            DOM.fieldCpf().value = a.cpf;
+            DOM.fieldProtocolo().value = a.protocolo;
+            DOM.fieldTelefone1().value = a.telefone1 || '';
+            DOM.fieldTelefone2().value = a.telefone2 || '';
+            DOM.fieldSinal().value = a.sinal || '';
+            DOM.fieldModeloRoteador().value = a.modeloRoteador || '';
+            DOM.fieldModeloOnu().value = a.modeloOnu || '';
+            DOM.fieldProblema().value = a.problema || '';
+            DOM.fieldSolucao().value = a.solucao || '';
+            
+            // Carregar disponibilidade (descompilar checkboxes)
+            const disponibilidades = (a.disponibilidade || '').split(',').map(d => d.trim());
+            DOM.fieldDispoManhã().checked = disponibilidades.includes('Manhã');
+            DOM.fieldDispoTarde().checked = disponibilidades.includes('Tarde');
+            DOM.fieldDispoNoite().checked = disponibilidades.includes('Noite');
+            
+            DOM.fieldTaxa().value = a.taxa || '';
+            DOM.fieldFormaPagamento().value = a.forma_pagamento || '';
+            DOM.fieldHorario().value = a.horario || '';
+            
+            // Carregar data agendada (dd/mm/yyyy -> yyyy-mm-dd)
+            const dataAgendada = a.data_agendada || '';
+            if (dataAgendada && dataAgendada !== '—') {
+                const [d, m, y] = dataAgendada.split('/');
+                DOM.fieldDataAgendada().value = `${y}-${m}-${d}`;
+            } else {
+                DOM.fieldDataAgendada().value = '';
+            }
+            
+            DOM.fieldOrigem().value = a.origem || '';
+            DOM.fieldDestino().value = a.destino || '';
+            DOM.fieldCidade().value = a.cidade || '';
+            DOM.fieldBairro().value = a.bairro || '';
+            DOM.fieldRua().value = a.rua || '';
+            DOM.fieldNumero().value = a.numero || '';
+            DOM.fieldCep().value = a.cep || '';
+            DOM.fieldReferencia().value = a.referencia || '';
+            DOM.fieldObservacoes().value = a.observacoes || '';
+
+            DOM.modalFormTitle().textContent = 'Editar Atendimento';
+            toggleModal('modalDetalhes', false);
+            toggleModal('modalForm', true);
+            DOM.fieldNome().focus();
+        });
+
+        // MOVER STATUS
+        DOM.btnMoverStatus().addEventListener('click', () => {
+            const a = atendimentos.find(x => x.id === atualId);
+            if (!a) return;
+
+            const prox = { 'novo': 'em-atendimento', 'em-atendimento': 'concluido' }[a.status];
+            if (prox) {
+                a.status = prox;
+                salvar();
+                render();
+                abrirDetalhes(atualId);
+            }
+        });
+
+        // EXCLUIR
+        DOM.btnExcluirAtendimento().addEventListener('click', () => {
+            if (confirm('⚠️ Tem certeza que deseja excluir este atendimento? Esta ação não pode ser desfeita.')) {
+                atendimentos = atendimentos.filter(x => x.id !== atualId);
+                salvar();
+                render();
+                toggleModal('modalDetalhes', false);
+            }
+        });
+
+        // MÁSCARAS
+        document.getElementById('btnGerarMascara').addEventListener('click', abrirMascaras);
+        document.getElementById('btnVoltarMascaras').addEventListener('click', () => {
+            document.getElementById('mascaraLista').style.display = '';
+            document.getElementById('mascaraResultado').style.display = 'none';
+        });
+
+        document.getElementById('btnCopiarMascara').addEventListener('click', () => {
+            const texto = document.getElementById('mascaraTexto').value;
+            navigator.clipboard.writeText(texto).then(() => {
+                const feedback = document.getElementById('copyFeedback');
+                feedback.style.display = 'inline';
+                setTimeout(() => feedback.style.display = 'none', 2000);
+            }).catch(() => alert('Erro ao copiar'));
+        });
+
+        // MODAIS - FUNÇÃO CONSOLIDADA
+        const toggleModal = (modalId, show = true) => {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.style.display = show ? 'flex' : 'none';
+        };
+
+        const fecharTodosModais = () => {
+            ['modalForm', 'modalDetalhes', 'modalMascara'].forEach(id => toggleModal(id, false));
+        };
+
+        const abrirNovoAtendimento = () => {
+            DOM.formAtendimento().reset();
+            DOM.fieldId().value = '';
+            DOM.modalFormTitle().textContent = 'Novo Atendimento';
+            toggleModal('modalForm', true);
+            DOM.fieldNome().focus();
+            toggleModal('localizationResults', false);
+            toggleModal('localizationInfo', false);
+        };
+
+        // 🔍 GERENCIADOR DE BUSCA DE LOCALIZAÇÃO (Otimizado com cache DOM)
+        const handleLocalizationSearch = debounce((query) => {
+            const resultsContainer = DOM.localizationResults();
+            const infoContainer = DOM.localizationInfo();
+
+            if (!query || query.trim().length < 1) {
+                resultsContainer.style.display = 'none';
+                infoContainer.style.display = 'none';
+                return;
+            }
+
+            const results = searchLocalization(query);
+
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `<div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 13px;">⚠️ Localidade não encontrada no sistema.</div>`;
+                resultsContainer.style.display = 'block';
+                infoContainer.style.display = 'none';
+                return;
+            }
+
+            // Construir HTML dos resultados
+            const html = results.map(item => {
+                if (item.type === 'bairro') {
+                    if (item.zona) {
+                        return `<div class="localization-result-item" data-name="${item.nome}" data-zona="${item.zona}" data-cidade="${item.cidade}">
+                            <div class="localization-result-type">🏘️ Bairro</div>
+                            <div class="localization-result-name">${item.nome}</div>
+                            <div class="localization-result-meta">
+                                <span class="localization-meta-badge">Zona: ${item.zona}</span>
+                                <span class="localization-meta-badge">${item.cidade}, ${item.estado}</span>
+                            </div>
+                            ${item.nota ? `<div class="localization-result-nota">ℹ️ ${item.nota}</div>` : ''}
+                            ${item.suporte_externo ? `<div class="localization-result-suporte">⚠️ ${item.suporte_externo}</div>` : ''}
+                        </div>`;
+                    } else {
+                        return `<div class="localization-result-item" data-name="${item.nome}" data-cidade="${item.cidade}">
+                            <div class="localization-result-type">🏘️ Bairro</div>
+                            <div class="localization-result-name">${item.nome}</div>
+                            <div class="localization-result-meta">
+                                <span class="localization-meta-badge">${item.cidade}, ${item.estado}</span>
+                            </div>
+                        </div>`;
+                    }
+                } else if (item.type === 'cidade') {
+                    return `<div class="localization-result-item" data-name="${item.nome}" data-regiao="${item.regiao}">
+                        <div class="localization-result-type">🏙️ Cidade</div>
+                        <div class="localization-result-name">${item.nome}</div>
+                        <div class="localization-result-meta">
+                            <span class="localization-meta-badge">Região: ${item.regiao}</span>
+                            <span class="localization-meta-badge">${item.estado}</span>
+                        </div>
+                    </div>`;
+                }
+            }).join('');
+
+            resultsContainer.innerHTML = html;
+            resultsContainer.style.display = 'block';
+            infoContainer.style.display = 'none';
+
+            // Adicionar event listeners aos items
+            document.querySelectorAll('.localization-result-item').forEach(item => {
+                item.addEventListener('click', () => selectLocalization(item));
+            });
+        }, CONFIG.DEBOUNCE_MS);
+
+        // Seletar um item da busca e exibir informações
+        const selectLocalization = (element) => {
+            const resultsContainer = DOM.localizationResults();
+            const infoContainer = DOM.localizationInfo();
+            const searchInput = DOM.fieldBuscaLocalizacao();
+
+            const zona = element.dataset.zona;
+            const regiao = element.dataset.regiao;
+            const nome = element.dataset.name;
+            const cidade = element.dataset.cidade;
+
+            let infoHtml = '';
+            if (zona) {
+                // Bairro de Teresina
+                infoHtml = `
+                    <div class="localization-info-title">✅ Localidade Selecionada</div>
+                    <div class="localization-info-detail">
+                        <span class="localization-info-label">Bairro:</span>
+                        <span>${nome}</span>
+                    </div>
+                    <div class="localization-info-detail">
+                        <span class="localization-info-label">Zona:</span>
+                        <span>${zona}</span>
+                    </div>
+                    <div class="localization-info-detail">
+                        <span class="localization-info-label">Cidade:</span>
+                        <span>${cidade}, PI</span>
+                    </div>
+                `;
+                DOM.fieldBairro().value = nome;
+                DOM.fieldCidade().value = 'Teresina';
+            } else if (regiao) {
+                // Cidade do Interior ou MA
+                infoHtml = `
+                    <div class="localization-info-title">✅ Localidade Selecionada</div>
+                    <div class="localization-info-detail">
+                        <span class="localization-info-label">Cidade:</span>
+                        <span>${nome}</span>
+                    </div>
+                    <div class="localization-info-detail">
+                        <span class="localization-info-label">Região:</span>
+                        <span>${regiao}</span>
+                    </div>
+                `;
+                DOM.fieldCidade().value = regiao.includes('MA') ? 'Interior MA' : 'Interior PI';
+                DOM.fieldBairro().value = '';
+            }
+
+            infoContainer.innerHTML = infoHtml;
+            infoContainer.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            searchInput.value = nome;
+        };
+
+        // BUSCA CONSOLIDADA
+        const criarBuscaLocalizacao = (inputId, resultContainerId, onSelect) => {
+            const input = document.getElementById(inputId);
+            const results = document.getElementById(resultContainerId);
+            if (!input) return;
+            input.addEventListener('input', (e) => {
+                const texto = e.target.value.trim();
+                if (!texto) { results.style.display = 'none'; return; }
+                const norm = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const res = [];
+                Object.values(LOCALIZATION_DB).forEach(g => { if (Array.isArray(g)) g.forEach(item => {
+                    if (item.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(norm)) res.push(item);
+                }); });
+                results.innerHTML = res.length ? res.map(item => `<div class="localization-result-item" onclick="${onSelect}('${item.nome} - ${item.zona || item.cidade}')"><div class="localization-result-name">${item.nome}</div><div class="localization-result-meta">${item.zona ? `<span class="localization-meta-badge">${item.zona}</span>` : ''}<span class="localization-meta-badge">${item.cidade}</span><span class="localization-meta-badge">${item.estado}</span></div></div>`).join('') : '<div class="localization-result-item" style="text-align:center;color:var(--text-muted);">Nenhum resultado</div>';
+                results.style.display = 'block';
+            });
+            input.addEventListener('blur', () => { setTimeout(() => results.style.display = 'none', 150); });
+        };
+        criarBuscaLocalizacao('fieldBuscaOrigem', 'localizationResultsOrigem', 'selectLocalizacaoOrigem');
+        criarBuscaLocalizacao('fieldBuscaDestino', 'localizationResultsDestino', 'selectLocalizacaoDestino');
+        const buscaLocalizacaoInput = DOM.fieldBuscaLocalizacao();
+        if (buscaLocalizacaoInput) {
+            buscaLocalizacaoInput.addEventListener('input', (e) => {
+                handleLocalizationSearch(e.target.value);
+            });
+            buscaLocalizacaoInput.addEventListener('blur', () => {
+                setTimeout(() => DOM.localizationResults().style.display = 'none', 150);
+            });
+            buscaLocalizacaoInput.addEventListener('focus', () => {
+                if (buscaLocalizacaoInput.value) {
+                    DOM.localizationInfo().style.display = 'none';
+                    DOM.localizationResults().style.display = 'block';
+                }
+            });
+        }
+
+        // EVENT LISTENERS - CONSOLIDADO PARA PERFORMANCE
+        DOM.btnGerarMascara().addEventListener('click', abrirMascaras);
+        DOM.btnVoltarMascaras().addEventListener('click', () => {
+            DOM.mascaraLista().style.display = '';
+            DOM.mascaraResultado().style.display = 'none';
+        });
+
+        DOM.btnCopiarMascara().addEventListener('click', () => {
+            const texto = DOM.mascaraTexto().value;
+            navigator.clipboard.writeText(texto).then(() => {
+                DOM.copyFeedback().style.display = 'inline';
+                setTimeout(() => DOM.copyFeedback().style.display = 'none', 2000);
+            }).catch(() => alert('Erro ao copiar'));
+        });
+
+        DOM.btnNovoAtendimento().addEventListener('click', abrirNovoAtendimento);
+        DOM.btnFecharForm().addEventListener('click', () => toggleModal('modalForm', false));
+        DOM.btnCancelarForm().addEventListener('click', () => toggleModal('modalForm', false));
+        DOM.btnFecharDetalhes().addEventListener('click', () => toggleModal('modalDetalhes', false));
+        DOM.btnFecharMascara().addEventListener('click', () => toggleModal('modalMascara', false));
+
+        // Atalhos de Teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') fecharTodosModais();
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                abrirNovoAtendimento();
+            }
+        });
+
+        // INICIA
+        carregar();
+        render();
+        timerInterval = setInterval(atualizarTimers, CONFIG.TIMER_INTERVAL);
+
+        // CLEANUP
+        window.addEventListener('beforeunload', () => {
+            clearInterval(timerInterval);
+            salvar();
+        });
+    </script>
+</body>
+</html>
